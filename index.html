@@ -178,6 +178,36 @@ main{padding-bottom:60px}}
 #toast.on{opacity:1}
 @media(min-width:900px){#toast{bottom:30px}}
 </style>
+<style>
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;min-height:44px;color:var(--mute)}
+.back svg{width:20px;height:20px}
+.ph{border-radius:22px;padding:18px;background:var(--c);color:#13203a;margin:6px 0 18px}
+.ph h2{font-size:clamp(26px,6vw,38px);font-weight:800;letter-spacing:-.02em}
+.ph p{margin:6px 0 0;font-weight:600}
+.steps{display:grid;gap:8px;margin:0;padding:0;list-style:none;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border-radius:14px;padding:12px}
+.steps li::before{content:counter(st);width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px}
+.sum{background:var(--card);border-radius:18px;padding:6px 16px}
+.sum ul{margin:8px 0;padding-left:20px}.sum li{margin:6px 0}
+.md code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:5px}
+.md pre{background:#13203a;color:#eef2fa;border-radius:12px;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:8px 0}
+.md pre code{background:none;padding:0;color:inherit}
+.fc{border-radius:20px;background:var(--card);padding:18px;min-height:210px;display:grid;align-content:space-between;gap:14px;width:100%;text-align:left}
+.fc .q{font-size:19px;font-weight:700;line-height:1.35}
+.fc .a{border-top:1.5px dashed var(--line);padding-top:12px}
+.fc .meta{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.fcb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.exo{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px}
+.exo h4{margin:0 0 6px;font:800 17px Archivo,sans-serif;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.exo h4 small{font:700 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:var(--bg)}
+.exo details{margin-top:8px;border-radius:12px;background:var(--bg);padding:2px 12px}
+.exo summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.ok-t{color:var(--green)}.ko-t{color:var(--red)}
+.chap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;width:100%;text-align:left}
+.goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.goal label{background:var(--card);border-radius:14px;padding:10px 12px;display:grid;gap:4px;font-size:13px;font-weight:700;color:var(--mute)}
+.goal input{border:0;background:none;font:800 24px Archivo,sans-serif;color:var(--ink);width:100%;padding:0}
+</style>
 <div id="sheet"></div>
 <div id="toast" role="status"></div>
 
@@ -217,14 +247,15 @@ function migrate(st) {
 
 /* ---------- état ---------- */
 const S = { exams: [], settings: defSettings(), ready: false, mode: 'local' };
-const UI = { tab: 'today', weekOff: 0, draft: null };
+const UI = { tab: 'today', weekOff: 0, draft: null, page: null, fc: null };
+const P = { cards: {}, ex: {} };
 const LS = 'plan-revisions-v1';
 const COL = null;
 const queues = {};
 
-function cacheSave() { try { localStorage.setItem(LS, JSON.stringify({ exams: S.exams, settings: S.settings, mode: S.mode })); } catch {} }
+function cacheSave() { try { localStorage.setItem(LS, JSON.stringify({ exams: S.exams, settings: S.settings, mode: S.mode, prog: P })); } catch {} }
 function cacheLoad() {
-  try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) { S.exams = x.exams || []; S.settings = migrate({ ...defSettings(), ...x.settings }); S.cacheMode = x.mode; return true; } } catch {}
+  try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) { S.exams = x.exams || []; S.settings = migrate({ ...defSettings(), ...x.settings }); S.cacheMode = x.mode; if (x.prog) { P.cards = x.prog.cards || {}; P.ex = x.prog.ex || {}; } return true; } } catch {}
   return false;
 }
 function write(id, body) {
@@ -439,7 +470,7 @@ function render() {
   $('#sub').textContent = next ? `Prochain examen : ${next.subject} · ${between(today(), next.date) === 0 ? 'aujourd’hui' : 'dans ' + between(today(), next.date) + ' j'}` : 'Tes séances, jour par jour, jusqu’à chaque examen';
   const v = $('#view');
   if (!S.ready && !S.exams.length) { v.innerHTML = '<div class="hero"><p>Chargement de ton planning…</p></div>'; return; }
-  v.innerHTML = UI.tab === 'week' ? viewWeek() : UI.tab === 'exams' ? viewExams() : UI.tab === 'settings' ? viewSettings() : viewToday();
+  v.innerHTML = UI.page ? viewPage() : UI.tab === 'week' ? viewWeek() : UI.tab === 'exams' ? viewExams() : UI.tab === 'settings' ? viewSettings() : viewToday();
 }
 document.addEventListener('focusout', () => setTimeout(() => { if (pending) render(); }, 0));
 
@@ -448,8 +479,8 @@ function sessionCard(e, s, opts = {}) {
   return `<div class="s ${s.done ? 'done' : ''}" style="--c:${esc(e.color)}">
     <div class="body">
       <button class="ck" data-act="toggle" data-e="${esc(e.id)}" data-s="${esc(s.id)}" aria-label="${s.done ? 'Marquer non faite' : 'Marquer faite'}">${CHECK}</button>
-      <div><div class="t1">${esc(e.subject)} · ${esc(l.title)}</div>
-      <div class="t2"><span class="tag">${esc(l.kind)}</span>${opts.day ? esc(fmt(s.date, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' : ''}${timeOf(s)}</div></div>
+      <button data-act="openSession" data-e="${esc(e.id)}" data-s="${esc(s.id)}" style="text-align:left"><div class="t1">${esc(e.subject)} · ${esc(l.title)}</div>
+      <div class="t2"><span class="tag">${esc(l.kind)}</span>${opts.day ? esc(fmt(s.date, { weekday: 'short', day: 'numeric', month: 'short' })) + ' · ' : ''}${timeOf(s)} · <b style="color:var(--ink)">Ouvrir ›</b></div></button>
     </div>
     ${!s.done && opts.move ? `<button class="mini" data-act="later" data-e="${esc(e.id)}" data-s="${esc(s.id)}">Reporter</button>` : '<span></span>'}
   </div>`;
@@ -487,7 +518,7 @@ function viewToday() {
     ${late.length ? `<div class="note red sec"><span><b>${late.length} séance${late.length > 1 ? 's' : ''} en retard.</b> Coche-les si tu les as faites, sinon replanifie.</span><button class="btn sm" data-act="replan">Replanifier</button></div>` : ''}
     ${todayS.length ? `<div class="sec list">${todayS.map(x => sessionCard(x.e, x.s, { move: true })).join('')}</div>` : ''}
     ${late.length ? `<div class="sec"><h3>En retard <small>${late.length}</small></h3><div class="list">${late.slice(-8).map(x => sessionCard(x.e, x.s, { day: true })).join('')}</div></div>` : ''}
-    ${up.length ? `<div class="sec"><h3>Compte à rebours</h3><div class="countdowns">${up.map(e => { const p = progress(e), d = between(T, e.date); return `<button class="cd" style="--c:${esc(e.color)}" data-act="edit" data-e="${esc(e.id)}"><span>${esc(e.subject)}</span><b>${d === 0 ? 'Jour J' : 'J-' + d}</b><span>${p.done}/${p.total} séances · ${p.pct} %</span><div class="bar" style="margin-top:8px;height:6px"><i style="width:${p.pct}%;background:${esc(e.color)}"></i></div></button>`; }).join('')}</div></div>` : ''}
+    ${up.length ? `<div class="sec"><h3>Compte à rebours</h3><div class="countdowns">${up.map(e => { const p = progress(e), d = between(T, e.date); return `<button class="cd" style="--c:${esc(e.color)}" data-act="openExam" data-e="${esc(e.id)}"><span>${esc(e.subject)}</span><b>${d === 0 ? 'Jour J' : 'J-' + d}</b><span>${p.done}/${p.total} séances · ${p.pct} %</span><div class="bar" style="margin-top:8px;height:6px"><i style="width:${p.pct}%;background:${esc(e.color)}"></i></div></button>`; }).join('')}</div></div>` : ''}
   `;
 }
 
@@ -511,10 +542,10 @@ function viewWeek() {
         <div class="dh"><b>${esc(fmt(k, { weekday: 'short', day: 'numeric' }))}</b><span>${isOff ? 'Congé' : ss.length ? dur(ss.length * L) : avail ? 'Libre' : '—'}</span></div>
         ${avail && !isOff ? `<div class="load"><i style="width:${Math.min(100, Math.round((ss.length * L / avail) * 100))}%"></i></div>` : ''}
         ${exs.map(e => `<div class="examday" style="background:${esc(e.color)};color:#13203a">Examen · ${esc(e.subject)}<small>${e.time ? esc(e.time) : 'Jour J'}</small></div>`).join('')}
-        ${ss.map(({ e, s }) => { const l = labelOf(e, s); return `<button class="chip ${s.done ? 'done' : ''}" style="--c:${esc(e.color)}" data-act="toggle" data-e="${esc(e.id)}" data-s="${esc(s.id)}" aria-label="${esc(e.subject)} ${esc(l.title)}, ${s.done ? 'faite' : 'à faire'}"><i></i><span><b>${esc(e.subject)} · ${esc(l.title)}</b><small>${timeOf(s).split('–')[0]} · ${esc(l.kind)}</small></span></button>`; }).join('')}
+        ${ss.map(({ e, s }) => { const l = labelOf(e, s); return `<button class="chip ${s.done ? 'done' : ''}" style="--c:${esc(e.color)}" data-act="openSession" data-e="${esc(e.id)}" data-s="${esc(s.id)}" aria-label="${esc(e.subject)} ${esc(l.title)}, ${s.done ? 'faite' : 'à faire'}"><i></i><span><b>${esc(e.subject)} · ${esc(l.title)}</b><small>${timeOf(s).split('–')[0]} · ${esc(l.kind)}</small></span></button>`; }).join('')}
       </div>`;
     }).join('')}</div>
-    <p style="font-size:13px;color:var(--mute);margin-top:12px">Touche une séance pour la cocher. Le planning se met à jour tout seul quand tu modifies un examen ou tes réglages.</p>`;
+    <p style="font-size:13px;color:var(--mute);margin-top:12px">Touche une séance pour l’ouvrir : résumé, cartes et exercices. Le planning se met à jour tout seul quand tu modifies un examen ou tes réglages.</p>`;
 }
 
 function viewExams() {
@@ -522,7 +553,7 @@ function viewExams() {
   const up = S.exams.filter(e => e.date >= T), past = S.exams.filter(e => e.date < T);
   const card = e => {
     const p = progress(e), d = between(T, e.date);
-    return `<button class="ex" style="--c:${esc(e.color)}" data-act="edit" data-e="${esc(e.id)}">
+    return `<button class="ex" style="--c:${esc(e.color)}" data-act="openExam" data-e="${esc(e.id)}">
       <div class="top"><div><h3>${esc(e.subject)}</h3><div style="font-size:14px;font-weight:600">${esc(fmt(e.date, { weekday: 'long', day: 'numeric', month: 'long' }))}${e.time ? ' · ' + esc(e.time) : ''}</div></div><b>${d < 0 ? 'Passé' : d === 0 ? 'Jour J' : 'J-' + d}</b></div>
       <div class="in">
         <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600"><span>${p.done}/${p.total} séances faites</span><span>${p.pct} %</span></div>
@@ -532,7 +563,7 @@ function viewExams() {
       </div></button>`;
   };
   return `
-    <div class="hero"><h2>Mes <span class="mark">examens</span></h2><p>${up.length ? `${up.length} à venir. Touche un examen pour le modifier, marquer un chapitre comme maîtrisé ou changer sa date.` : 'Ajoute tes examens : le planning se construit automatiquement.'}</p></div>
+    <div class="hero"><h2>Mes <span class="mark">examens</span></h2><p>${up.length ? `${up.length} à venir. Touche un examen pour voir ses chapitres, résumés, cartes et exercices.` : 'Ajoute tes examens : le planning se construit automatiquement.'}</p></div>
     <div style="margin:6px 0 16px"><button class="btn hi" data-act="new">Ajouter un examen</button></div>
     <div class="exams">${up.map(card).join('')}</div>
     ${past.length ? `<div class="sec"><h3>Passés</h3><div class="exams" style="opacity:.7">${past.map(card).join('')}</div></div>` : ''}`;
@@ -558,11 +589,173 @@ function viewSettings() {
     </div></div>
     <div class="sec"><h3>Planning</h3>
       <div class="actions"><button class="btn" data-act="replan">Recalculer maintenant</button><button class="btn soft" data-act="ics">Exporter vers mon calendrier</button><button class="btn soft" data-act="copy">Copier le planning</button></div>
-      <div class="actions"><button class="btn soft" data-act="backup">Sauvegarder mes données</button><button class="btn soft" data-act="restore">Restaurer une sauvegarde</button><button class="btn soft" data-act="import">Importer un code</button></div>
+      <div class="actions"><button class="btn soft" data-act="backup">Sauvegarder mes données</button><button class="btn soft" data-act="restore">Restaurer une sauvegarde</button><button class="btn soft" data-act="import">Importer un code</button><button class="btn soft" data-act="importPack">Importer un contenu de cours</button></div>
+      <p class="t2" style="margin-top:10px">Un contenu de cours importé (fichier .json) reste uniquement sur cet appareil, il n’est jamais mis en ligne.</p>
       <p style="font-size:13px;color:var(--mute)">Tes données sont enregistrées sur cet appareil uniquement. Fais une sauvegarde de temps en temps, ou pour passer à un autre appareil.${st.planAt ? ` Dernier calcul : ${esc(new Date(st.planAt).toLocaleString('fr-CH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}.` : ''}</p>
       <div class="actions"><button class="btn danger" data-act="reset">Tout effacer</button></div>
     </div>`;
 }
+
+/* ---------- contenu d'étude (résumés, cartes, exercices) ---------- */
+const PACKS = {};
+async function loadPack(name) {
+  if (!name) return null;
+  if (PACKS[name]) return PACKS[name];
+  try { const loc = JSON.parse(localStorage.getItem('pack-' + name) || 'null'); if (loc?.private) { PACKS[name] = loc; return loc; } } catch {}
+  try { const r = await fetch(`content/${name}.json`, { cache: 'no-cache' }); if (!r.ok) throw 0; const j = await r.json(); PACKS[name] = j; try { localStorage.setItem('pack-' + name, JSON.stringify(j)); } catch {} return j; }
+  catch { try { const j = JSON.parse(localStorage.getItem('pack-' + name) || 'null'); if (j) { PACKS[name] = j; return j; } } catch {} return null; }
+}
+function loadAllPacks() { Promise.all([...new Set(S.exams.map(e => e.pack).filter(Boolean))].map(loadPack)).then(() => render()); }
+const packOf = e => PACKS[e?.pack] || null;
+const contentOf = (e, ch) => packOf(e)?.chapters?.find(c => c.id === ch?.ref) || null;
+function md(t) {
+  let h = esc(t);
+  h = h.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => `<pre><code>${c.replace(/\n$/, '')}</code></pre>`);
+  h = h.replace(/`([^`\n]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  return h.split(/(<pre>[\s\S]*?<\/pre>)/).map(part => part.startsWith('<pre>') ? part : part.replace(/\n/g, '<br>')).join('');
+}
+const cardId = (e, cc, i) => `${e.pack}:${cc.id}:${i}`;
+const exId = (e, cc, i) => `${e.pack}:${cc.id}:x${i}`;
+function cardsOf(e, chs) {
+  const out = [];
+  for (const ch of chs) { const cc = contentOf(e, ch); (cc?.cards || []).forEach((c, i) => out.push({ ...c, id: cardId(e, cc, i), chap: cc.title })); }
+  return out;
+}
+const box = id => P.cards[id]?.box ?? -1;
+const weakFirst = list => list.slice().sort((a, b) => box(a.id) - box(b.id) || (P.cards[a.id]?.last || 0) - (P.cards[b.id]?.last || 0));
+function chapStats(e, ch) {
+  const cc = contentOf(e, ch);
+  const cs = (cc?.cards || []).map((_, i) => cardId(e, cc, i)), xs = (cc?.exercises || []).map((_, i) => exId(e, cc, i));
+  return { cards: cs.length, known: cs.filter(id => box(id) >= 1).length, ex: xs.length, exOk: xs.filter(id => P.ex[id] === 'ok').length };
+}
+function startDeck(key, list, size) {
+  const deck = weakFirst(list).slice(0, size || list.length);
+  UI.fc = { key, ids: deck.map(c => c.id), i: 0, flip: false, ok: 0, ko: 0 };
+}
+function deckHtml(key, list, size, title) {
+  if (!list.length) return '';
+  if (!UI.fc || UI.fc.key !== key) startDeck(key, list, size);
+  const f = UI.fc, byId = Object.fromEntries(list.map(c => [c.id, c]));
+  const head = `<h3>${esc(title || 'Cartes mémoire')} <small>${f.ids.length} cartes</small></h3>`;
+  if (f.i >= f.ids.length) return `<div class="sec">${head}<div class="fc"><div class="q">Série terminée : ${f.ok} sue${f.ok > 1 ? 's' : ''}, ${f.ko} à revoir.</div><div class="meta"><span>Les cartes « à revoir » reviendront en priorité.</span></div></div><div class="fcb"><button class="btn soft" data-act="fcRestart" data-k="${esc(key)}">Recommencer</button><button class="btn hi" data-act="fcNext" data-k="${esc(key)}">Nouvelle série</button></div></div>`;
+  const c = byId[f.ids[f.i]];
+  if (!c) return '';
+  return `<div class="sec">${head}
+    <button class="fc md" data-act="fcFlip"><div class="meta"><span>${esc(c.chap || '')}</span><span>${f.i + 1}/${f.ids.length}</span></div>
+      <div class="q">${md(c.q)}</div>
+      ${f.flip ? `<div class="a">${md(c.a)}</div>` : '<div class="meta"><span>Touche pour voir la réponse</span></div>'}</button>
+    ${f.flip ? `<div class="fcb"><button class="btn danger" data-act="fcAns" data-v="0">À revoir</button><button class="btn hi" data-act="fcAns" data-v="1">Je savais</button></div>` : ''}
+  </div>`;
+}
+function exosHtml(e, chs, max, title) {
+  const all = [];
+  for (const ch of chs) { const cc = contentOf(e, ch); (cc?.exercises || []).forEach((x, i) => all.push({ ...x, id: exId(e, cc, i), chap: cc.title })); }
+  if (!all.length) return '';
+  const rank = x => (P.ex[x.id] === 'ok' ? 2 : P.ex[x.id] === 'ko' ? 0 : 1);
+  const list = all.slice().sort((a, b) => rank(a) - rank(b)).slice(0, max || all.length);
+  return `<div class="sec"><h3>${esc(title || 'Exercices')} <small>${list.length}${max && all.length > list.length ? ' sur ' + all.length : ''}</small></h3>${list.map(x => `
+    <div class="exo md"><h4><span>${esc(x.title)}</span>${P.ex[x.id] ? `<small class="${P.ex[x.id] === 'ok' ? 'ok-t' : 'ko-t'}">${P.ex[x.id] === 'ok' ? 'Réussi' : 'À refaire'}</small>` : ''}</h4>
+      ${chs.length > 1 ? `<div class="t2">${esc(x.chap)}</div>` : ''}
+      <div>${md(x.q)}</div>
+      ${x.hint ? `<details><summary>Indice</summary><div style="padding-bottom:10px">${md(x.hint)}</div></details>` : ''}
+      <details><summary>Correction</summary><div style="padding-bottom:10px">${md(x.solution)}</div></details>
+      <div class="fcb"><button class="btn sm danger" data-act="exMark" data-x="${esc(x.id)}" data-v="ko">À refaire</button><button class="btn sm hi" data-act="exMark" data-x="${esc(x.id)}" data-v="ok">Réussi</button></div>
+    </div>`).join('')}</div>`;
+}
+function summaryHtml(cc, open) {
+  if (!cc?.summary?.length) return '';
+  return `<div class="sec"><h3>Résumé</h3><div class="sum md"><ul>${cc.summary.map(t => `<li>${md(t)}</li>`).join('')}</ul></div></div>`;
+}
+const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>';
+function viewPage() {
+  const pg = UI.page, e = S.exams.find(x => x.id === pg.e);
+  if (!e) { UI.page = null; return viewToday(); }
+  if (pg.type === 'exam') return viewExamPage(e);
+  const ch = e.chapters.find(c => c.id === pg.c);
+  if (pg.type === 'chap' && ch) return viewChapPage(e, ch);
+  const s = e.sessions.find(x => x.id === pg.s);
+  if (pg.type === 'session' && s) return viewSessionPage(e, s);
+  UI.page = null; return viewToday();
+}
+function needed(e) {
+  const g = parseFloat(String(e.goal).replace(',', '.')), m = parseFloat(String(e.midterm).replace(',', '.')), w = parseFloat(String(e.weight).replace(',', '.')) || 0.6;
+  if (!g) return null;
+  if (!m || w >= 1) return { g, need: g };
+  return { g, need: (g - (1 - w) * m) / w };
+}
+function viewExamPage(e) {
+  const pk = packOf(e), d = between(today(), e.date), p = progress(e), nd = needed(e);
+  return `<button class="back" data-act="pageBack">${BACK}Examens</button>
+    <div class="ph" style="--c:${esc(e.color)}"><h2>${esc(e.subject)}</h2><p>${esc(fmt(e.date, { weekday: 'long', day: 'numeric', month: 'long' }))}${e.time ? ' · ' + esc(e.time) : ''} · ${d < 0 ? 'passé' : d === 0 ? 'aujourd’hui' : 'dans ' + d + ' jours'}</p>
+      <div class="bar" style="margin-top:12px;background:#ffffff66"><i style="width:${p.pct}%;background:#13203a"></i></div><p style="font-size:14px">${p.done}/${p.total} séances faites</p></div>
+    <div class="goal">
+      <label>Note visée<input inputmode="decimal" data-goal="goal" value="${esc(e.goal ?? '')}" placeholder="4"></label>
+      ${e.pack === 'algo' || e.midterm !== '' && e.midterm != null ? `<label>Note du midterm<input inputmode="decimal" data-goal="midterm" value="${esc(e.midterm ?? '')}" placeholder="?"></label>` : ''}
+      ${nd ? `<label>À viser à l’examen<span style="font:800 24px Archivo,sans-serif;color:${nd.need > 6 ? 'var(--red)' : 'var(--ink)'}">${nd.need > 6 ? '> 6' : Math.max(1, nd.need).toFixed(2)}</span></label>` : ''}
+    </div>
+    ${pk?.exam ? `<div class="sec"><h3>L’examen</h3><div class="sum md"><ul>${(pk.exam.tips || []).map(t => `<li>${md(t)}</li>`).join('')}</ul></div></div>` : ''}
+    <div class="sec"><h3>Chapitres <small>${e.chapters.length}</small></h3><div class="list">${e.chapters.map(ch => {
+      const st = chapStats(e, ch), done = e.sessions.filter(x => x.chapterId === ch.id && x.done).length, tot = e.sessions.filter(x => x.chapterId === ch.id).length;
+      return `<button class="chap" data-act="openChap" data-e="${esc(e.id)}" data-c="${esc(ch.id)}"><span><span class="t1">${esc(ch.title)}</span><span class="t2" style="display:block">${tot ? `${done}/${tot} séances` : 'Pas de séance'}${st.cards ? ` · ${st.known}/${st.cards} cartes sues` : ''}${st.ex ? ` · ${st.exOk}/${st.ex} exercices` : ''}${ch.mastered ? ' · lu / maîtrisé' : ''}</span></span><b>›</b></button>`;
+    }).join('')}</div></div>
+    ${pk ? '' : e.pack ? `<div class="note" style="margin-top:14px"><span>Le contenu de cette matière n’est pas en ligne. Importe le fichier <b>${esc(e.pack)}.json</b> reçu dans Claude.</span><button class="btn hi sm" data-act="importPack">Importer</button></div>` : ''}
+    <div class="actions"><button class="btn soft" data-act="edit" data-e="${esc(e.id)}">Modifier l’examen</button></div>`;
+}
+function viewChapPage(e, ch) {
+  const cc = contentOf(e, ch);
+  const cards = cardsOf(e, [ch]);
+  return `<button class="back" data-act="pageExam" data-e="${esc(e.id)}">${BACK}${esc(e.subject)}</button>
+    <div class="ph" style="--c:${esc(e.color)}"><h2>${esc(ch.title)}</h2>${cc?.intro ? `<p>${esc(cc.intro)}</p>` : ''}</div>
+    ${cc ? '' : '<div class="note">Pas encore de contenu pour ce chapitre.</div>'}
+    ${actionsHtml(cc)}
+    ${summaryHtml(cc)}
+    ${deckHtml('chap:' + ch.id, cards, 0, 'Cartes mémoire')}
+    ${exosHtml(e, [ch], 0)}`;
+}
+function actionsHtml(cc) {
+  if (!cc?.links?.length) return '';
+  return `<div class="actions">${cc.links.map(l => /^https:\/\//.test(l.url) ? `<a class="btn hi" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>` : '').join('')}</div>`;
+}
+function viewSessionPage(e, s) {
+  const l = labelOf(e, s), ch = chapterOf(e, s.chapterId), cc = contentOf(e, ch), pk = packOf(e);
+  const L = len();
+  let steps = [], body = '';
+  if (s.kind === 'final') {
+    const cards = cardsOf(e, e.chapters);
+    if (s.n === 3) {
+      steps = pk?.exam?.mock || ['Mets-toi en conditions réelles : pas de notes, chrono lancé.', 'Fais les exercices ci-dessous sans regarder les corrections.', 'Corrige-toi et note ce qui reste fragile.'];
+      body = actionsHtml(pk) + exosHtml(e, e.chapters, 6, 'Examen blanc') + deckHtml('mock:' + s.id, cards, 25, 'Questions éclair');
+    } else {
+      steps = ['Relis les points clés de chaque chapitre.', 'Enchaîne les cartes : celles que tu rates reviennent en premier.', 'Termine par les exercices marqués « à refaire ».'];
+      body = actionsHtml(pk) + (!e.chapters.some(c2 => contentOf(e, c2)?.summary?.length) ? '' : `<div class="sec"><h3>Points clés</h3>${e.chapters.map(c2 => { const k = contentOf(e, c2); return k?.summary?.length ? `<details class="exo md"><summary>${esc(c2.title)}</summary><ul>${k.summary.map(t => `<li>${md(t)}</li>`).join('')}</ul></details>` : ''; }).join('')}</div>`)
+        + deckHtml('final:' + s.id, cards, 30, 'Révision express') + exosHtml(e, e.chapters, 4, 'Exercices à retravailler');
+    }
+  } else if (cc?.read && s.kind === 'learn') {
+    steps = cc.read;
+    body = actionsHtml(cc) + summaryHtml(cc);
+  } else if (s.kind === 'learn') {
+    const st = chapStats(e, ch);
+    steps = pk?.type === 'exercises' ? [`Lis le résumé et les formules (${Math.round(L * 0.3)} min).`, 'Refais l’exemple corrigé en cachant la solution.', 'Attaque les exercices : indice d’abord, correction seulement après un vrai essai.']
+      : pk?.type === 'memo' ? [`Lis le résumé attentivement (${Math.round(L * 0.4)} min), puis ferme-le.`, 'Récite les points clés à voix haute ou par écrit.', 'Passe les cartes : sois honnête sur « Je savais ».']
+      : [`Lis le résumé (${Math.round(L * 0.35)} min) et refais les exemples de code toi-même.`, 'Teste-toi avec les cartes.', 'Fais un exercice sans regarder la correction.'];
+    if (s.n > 1) steps.unshift(`Séance ${s.n} sur ce chapitre : reprends là où tu t’es arrêté.`);
+    body = actionsHtml(cc) + summaryHtml(cc) + deckHtml('s:' + s.id, cardsOf(e, [ch]), pk?.type === 'memo' ? 0 : 10) + exosHtml(e, [ch], pk?.type === 'memo' ? 1 : st.ex ? 2 : 0);
+  } else {
+    const practice = !s.n;
+    steps = cc?.practice || (pk?.type === 'memo' ? ['Sans relire, écris de mémoire tout ce que tu sais du chapitre.', 'Compare avec le résumé et complète en couleur.', 'Passe les cartes jusqu’à les savoir toutes.']
+      : pk?.type === 'exercises' ? ['Fais les exercices sans correction, chrono en main.', 'Corrige-toi et refais ceux que tu as ratés.', 'Termine par les cartes de formules.']
+      : ['Commence par les exercices « à refaire ».', 'Relis seulement la partie du résumé dont tu as besoin.', 'Termine par les cartes.']);
+    body = actionsHtml(cc) + exosHtml(e, [ch], practice ? 3 : 2) + deckHtml('s:' + s.id, cardsOf(e, [ch]), pk?.type === 'memo' ? 0 : 12, practice ? 'Cartes' : 'Rappel') + (practice || !cc?.summary?.length ? '' : `<details class="exo md"><summary>Revoir le résumé</summary><ul>${cc.summary.map(t => `<li>${md(t)}</li>`).join('')}</ul></details>`);
+  }
+  if (!pk && e.pack) body = `<div class="note"><span>Contenu pas encore importé sur cet appareil (fichier <b>${esc(e.pack)}.json</b>).</span><button class="btn hi sm" data-act="importPack">Importer</button></div>`;
+  return `<button class="back" data-act="pageBack">${BACK}Retour</button>
+    <div class="ph" style="--c:${esc(e.color)}"><p style="margin:0">${esc(fmt(s.date, { weekday: 'long', day: 'numeric', month: 'long' }))} · ${timeOf(s)}</p><h2>${esc(e.subject)} · ${esc(l.title)}</h2><p>${esc(l.kind)} · ${L} min</p></div>
+    <ol class="steps">${steps.map(t => `<li><span class="md">${md(t)}</span></li>`).join('')}</ol>
+    ${body}
+    <div class="actions" style="margin-top:22px"><button class="btn ${s.done ? 'soft' : 'hi'}" data-act="toggle" data-e="${esc(e.id)}" data-s="${esc(s.id)}">${s.done ? 'Séance faite ✓ (annuler)' : 'Marquer la séance comme faite'}</button>${ch ? `<button class="btn soft" data-act="openChap" data-e="${esc(e.id)}" data-c="${esc(ch.id)}">Tout le chapitre</button>` : ''}</div>`;
+}
+
+window.__app = { S, P, PACKS, UI, render }; // pour les tests
 
 /* ---------- éditeur d'examen ---------- */
 function openEditor(e) {
@@ -611,7 +804,7 @@ function toast(m, ms = 2600) { const t = $('#toast'); t.textContent = m; t.class
 const findS = (eid, sid) => { const e = S.exams.find(x => x.id === eid); return { e, s: e?.sessions.find(x => x.id === sid) }; };
 document.addEventListener('click', async ev => {
   const tab = ev.target.closest('#tabs [data-tab]');
-  if (tab) { UI.tab = tab.dataset.tab; UI.weekOff = 0; render(); scrollTo({ top: 0 }); return; }
+  if (tab) { UI.tab = tab.dataset.tab; UI.weekOff = 0; UI.page = null; UI.fc = null; render(); scrollTo({ top: 0 }); return; }
   const el = ev.target.closest('[data-act]');
   if (!el) return;
   const a = el.dataset.act, d = UI.draft;
@@ -628,6 +821,20 @@ document.addEventListener('click', async ev => {
       saveExam(e); render(); toast('Reporté à demain'); break;
     }
     case 'replan': replan('Planning recalculé'); break;
+    case 'openSession': UI.page = { type: 'session', e: el.dataset.e, s: el.dataset.s }; UI.fc = null; render(); scrollTo({ top: 0 }); break;
+    case 'openExam': case 'pageExam': UI.page = { type: 'exam', e: el.dataset.e }; render(); scrollTo({ top: 0 }); break;
+    case 'openChap': UI.page = { type: 'chap', e: el.dataset.e, c: el.dataset.c }; UI.fc = null; render(); scrollTo({ top: 0 }); break;
+    case 'pageBack': UI.page = null; UI.fc = null; render(); scrollTo({ top: 0 }); break;
+    case 'fcFlip': if (UI.fc) { UI.fc.flip = !UI.fc.flip; render(); } break;
+    case 'fcAns': {
+      const f = UI.fc; if (!f) break;
+      const id = f.ids[f.i], c = P.cards[id] || { box: -1, ok: 0, ko: 0 };
+      if (el.dataset.v === '1') { c.box = Math.min(5, Math.max(0, c.box) + 1); c.ok++; f.ok++; } else { c.box = 0; c.ko++; f.ko++; }
+      c.last = Date.now(); P.cards[id] = c; f.i++; f.flip = false; cacheSave(); render(); break;
+    }
+    case 'fcRestart': if (UI.fc) { UI.fc.i = 0; UI.fc.ok = 0; UI.fc.ko = 0; UI.fc.flip = false; render(); } break;
+    case 'fcNext': UI.fc = null; render(); break;
+    case 'exMark': P.ex[el.dataset.x] = el.dataset.v; cacheSave(); render(); toast(el.dataset.v === 'ok' ? 'Bien joué !' : 'Il reviendra dans une prochaine séance'); break;
     case 'wk': UI.weekOff = +el.dataset.d === 0 ? 0 : UI.weekOff + +el.dataset.d; render(); break;
     case 'new': openEditor(null); setTimeout(() => $('#fSubject')?.focus(), 50); break;
     case 'edit': { const e = S.exams.find(x => x.id === el.dataset.e); if (e) openEditor(e); break; }
@@ -647,6 +854,7 @@ document.addEventListener('click', async ev => {
     case 'ics': exportIcs(); break;
     case 'copy': copyPlan(); break;
     case 'backup': backup(); break;
+    case 'importPack': { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => i.files[0] && importPack(i.files[0]); i.click(); break; }
     case 'restore': { const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.onchange = () => i.files[0] && restore(i.files[0]); i.click(); break; }
     case 'reset': if (await ask('Effacer tous tes examens et ton planning ?', 'Tout effacer', true)) { S.exams.forEach(e => remove('exam-' + e.id)); S.exams = []; S.settings = defSettings(); saveSettings(); render(); toast('Tout est effacé'); } break;
     // éditeur
@@ -691,6 +899,7 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('input', ev => {
   const t = ev.target, d = UI.draft;
+  if (t.dataset.goal && UI.page?.e) { const e = S.exams.find(x => x.id === UI.page.e); if (e) { e[t.dataset.goal] = t.value.trim().replace(',', '.'); saveExam(e); pending = true; } }
   if (d && t.dataset.f) d[t.dataset.f] = t.value;
   if (d && t.dataset.ch) { const c = d.chapters.find(x => x.id === t.dataset.ch); if (c) c.title = t.value; }
 });
@@ -721,14 +930,22 @@ function download(name, text, type) {
   const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-function backup() { download(`revisions-sauvegarde-${today()}.json`, JSON.stringify({ app: 'plan-revisions', version: 1, exams: S.exams, settings: S.settings }, null, 1), 'application/json'); toast('Sauvegarde téléchargée'); }
+function backup() { download(`revisions-sauvegarde-${today()}.json`, JSON.stringify({ app: 'plan-revisions', version: 2, exams: S.exams, settings: S.settings, prog: P }, null, 1), 'application/json'); toast('Sauvegarde téléchargée'); }
 async function restore(file) {
   try {
     const x = JSON.parse(await file.text());
     if (!Array.isArray(x.exams)) throw 0;
     if (!(await ask('Remplacer ton planning actuel par cette sauvegarde ?', 'Restaurer', true))) return;
-    S.exams = x.exams; S.settings = { ...defSettings(), ...x.settings }; sortExams(); cacheSave(); render(); toast('Sauvegarde restaurée');
+    S.exams = x.exams; S.settings = migrate({ ...defSettings(), ...x.settings }); if (x.prog) { P.cards = x.prog.cards || {}; P.ex = x.prog.ex || {}; } sortExams(); cacheSave(); loadAllPacks(); render(); toast('Sauvegarde restaurée');
   } catch { toast('Fichier de sauvegarde non reconnu'); }
+}
+async function importPack(file) {
+  try {
+    const j = JSON.parse(await file.text());
+    if (!j || !j.pack || !Array.isArray(j.chapters)) throw 0;
+    PACKS[j.pack] = j; localStorage.setItem('pack-' + j.pack, JSON.stringify(j));
+    render(); toast(`Contenu « ${j.title || j.pack} » importé (${j.chapters.length} chapitres)`);
+  } catch { toast('Fichier de contenu non reconnu'); }
 }
 async function copyPlan() { try { await navigator.clipboard.writeText(planText()); toast('Planning copié'); } catch { toast('Copie impossible ici'); } }
 async function exportIcs() {
@@ -762,7 +979,9 @@ async function importCode(c) {
   const names = x.exams.map(e => e.subject).join(', ');
   if (S.exams.length && !(await ask(`Remplacer ton planning actuel par celui-ci (${names}) ?`, 'Remplacer', true))) return;
   S.exams = x.exams.map((e, i) => ({ id: uid(), subject: String(e.subject || 'Examen'), date: String(e.date), time: e.time || '', color: e.color || COLORS[i % COLORS.length], importance: +e.importance || 1,
-    chapters: (e.chapters || []).map(c2 => ({ id: uid(), title: String(c2.title || c2), difficulty: +c2.difficulty || 2, mastered: !!c2.mastered })), sessions: [] }));
+    pack: e.pack || '', goal: e.goal ?? '', midterm: e.midterm ?? '', weight: e.weight ?? '',
+    chapters: (e.chapters || []).map(c2 => ({ id: uid(), ref: c2.ref || '', title: String(c2.title || c2), difficulty: +c2.difficulty || 2, mastered: !!c2.mastered })), sessions: [] }));
+  loadAllPacks();
   S.settings = migrate({ ...defSettings(), ...(x.settings || {}) });
   sortExams(); UI.tab = 'today';
   replan(`Planning importé : ${names}`);
@@ -773,6 +992,7 @@ function start() {
   cacheLoad();
   S.ready = true; S.mode = 'local';
   render();
+  loadAllPacks();
   if (location.hash.startsWith('#import=')) { const c = location.hash; history.replaceState(null, '', location.pathname); setTimeout(() => importCode(c), 300); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }

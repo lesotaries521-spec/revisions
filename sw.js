@@ -1,5 +1,5 @@
 // Plan de révisions hors ligne : « réseau d'abord », copie locale si pas de connexion.
-const CACHE = 'revisions-v2';
+const CACHE = 'revisions-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
