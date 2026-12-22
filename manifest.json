@@ -1,0 +1,15 @@
+{
+  "name": "Plan de révisions",
+  "short_name": "Révisions",
+  "description": "Planning de révisions automatique jusqu'à tes examens.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
