@@ -202,7 +202,18 @@ const DAYS = [['Lundi', 1], ['Mardi', 2], ['Mercredi', 3], ['Jeudi', 4], ['Vendr
 const IMP = ['Normale', 'Importante', 'Très importante'];
 const DIFF = ['Facile', 'Moyen', 'Difficile'];
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
-const defSettings = () => ({ avail: [120, 120, 120, 120, 120, 180, 120], sessionMin: 45, startTime: '14:00', off: [], extra: false, planAt: 0 });
+const defSettings = () => ({ blocks: [{ from: '14:00', to: '17:00' }], days: [true, true, true, true, true, true, false], sessionMin: 45, off: [], extra: true, planAt: 0 });
+const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+/** Anciennes données (minutes par jour + heure de début) → plages horaires. */
+function migrate(st) {
+  if (!st.blocks && Array.isArray(st.avail)) {
+    const a = toMin(st.startTime || '14:00'), mx = Math.max(...st.avail.map(Number), 0);
+    st.blocks = [{ from: hm(a), to: hm(Math.min(a + mx, 1439)) }];
+    st.days = st.avail.map(x => +x > 0);
+  }
+  delete st.avail; delete st.startTime;
+  return st;
+}
 
 /* ---------- état ---------- */
 const S = { exams: [], settings: defSettings(), ready: false, mode: 'local' };
@@ -213,7 +224,7 @@ const queues = {};
 
 function cacheSave() { try { localStorage.setItem(LS, JSON.stringify({ exams: S.exams, settings: S.settings, mode: S.mode })); } catch {} }
 function cacheLoad() {
-  try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) { S.exams = x.exams || []; S.settings = { ...defSettings(), ...x.settings }; S.cacheMode = x.mode; return true; } } catch {}
+  try { const x = JSON.parse(localStorage.getItem(LS) || 'null'); if (x) { S.exams = x.exams || []; S.settings = migrate({ ...defSettings(), ...x.settings }); S.cacheMode = x.mode; return true; } } catch {}
   return false;
 }
 function write(id, body) {
@@ -235,109 +246,158 @@ function offDays() {
   for (const o of S.settings.off) { let k = o.from, g = 0; while (k <= (o.to || o.from) && g++ < 400) { set.add(k); k = addDays(k, 1); } }
   return set;
 }
-/** Répartit les séances jusqu'à chaque examen : apprentissage étalé, rappels J+1/J+4/J+9, révision générale la veille. */
+const len = () => Math.max(15, +S.settings.sessionMin || 45);
+/** Heures de début des séances d'un jour, d'après les plages horaires (pause de 10 min entre deux séances). */
+function slotTimes(k) {
+  const st = S.settings, L = len(), wd = (parse(k).getDay() + 6) % 7;
+  if (st.days && !st.days[wd]) return [];
+  const out = [];
+  for (const b of st.blocks || []) { let t = toMin(b.from); const end = toMin(b.to); while (t + L <= end) { out.push(t); t += L + 10; } }
+  return [...new Set(out)].sort((a, b) => a - b);
+}
+const perDay = () => Math.max(...Array.from({ length: 7 }, (_, i) => slotTimes(addDays('2026-01-05', i)).length));
+/**
+ * Répartit les séances jusqu'à chaque examen.
+ * - « remplir » (par défaut) : tout le temps disponible est utilisé ; chaque créneau va à la matière la plus
+ *   pressante (poids des chapitres ÷ jours restants), par blocs de deux séances ; d'abord le cours, puis
+ *   exercices et rappels ; révision générale et examen blanc la veille.
+ * - sinon : seulement le minimum (cours selon la difficulté, rappels J+1 / J+4 / J+9, révision la veille).
+ */
 function plan() {
-  const T = today(), st = S.settings, L = Math.max(15, +st.sessionMin || 45);
+  const T = today(), st = S.settings, now = new Date(), nowM = now.getHours() * 60 + now.getMinutes();
   S.exams.forEach(e => { e.sessions = (e.sessions || []).filter(s => s.done); });
   const ex = S.exams.filter(e => e.date > T && e.chapters.length).sort((a, b) => a.date.localeCompare(b.date));
   const res = { placed: 0, missing: [] };
   if (ex.length) {
-    const off = offDays(), examDays = new Set(S.exams.map(e => e.date)), doneOn = {};
-    S.exams.forEach(e => e.sessions.forEach(s => { doneOn[s.date] = (doneOn[s.date] || 0) + 1; }));
+    const off = offDays(), examDays = new Set(S.exams.map(e => e.date)), doneAt = {};
+    S.exams.forEach(e => e.sessions.forEach(s => { (doneAt[s.date] ||= new Set()).add(s.start); }));
     const days = [];
     for (let k = T; k < ex[ex.length - 1].date; k = addDays(k, 1)) {
-      let cap = Math.floor((+st.avail[(parse(k).getDay() + 6) % 7] || 0) / L);
-      if (off.has(k)) cap = 0; else if (examDays.has(k)) cap = Math.floor(cap / 2);
-      days.push({ k, cap: Math.max(0, cap - (doneOn[k] || 0)), used: 0 });
+      let t = off.has(k) ? [] : slotTimes(k);
+      if (examDays.has(k)) t = t.slice(Math.ceil(t.length / 2)); // jour d'examen : seulement la fin de journée
+      if (k === T) t = t.filter(x => x >= nowM + 5);
+      t = t.filter(x => !doneAt[k]?.has(x));
+      days.push({ k, slots: t.map(start => ({ start, item: null })) });
     }
     const at = k => days.findIndex(d => d.k === k);
-    const out = [];
-    const put = (di, e, ch, kind, n) => { days[di].used++; out.push({ di, e, ch, kind, n }); res.placed++; };
-    const cnt = (e, ch, kind) => e.sessions.filter(s => s.chapterId === (ch ? ch.id : null) && s.kind === kind).length;
-    // 1) révision générale juste avant l'examen
+    const freeOf = d => d.slots.filter(x => !x.item);
+    const put = (sl, e, ch, kind, n) => { sl.item = { e, ch, kind, n }; res.placed++; };
+    const cnt = (e, ch, kind) => e.sessions.filter(x => x.chapterId === (ch ? ch.id : null) && x.kind === kind).length;
+    const diffOf = c => +c.difficulty || 2;
+    const fill = st.extra !== false;
+    // 1) la veille : révision générale (+ examen blanc en mode « remplir »)
     for (const e of ex) {
-      if (e.sessions.some(s => s.kind === 'final')) continue;
-      let left = e.chapters.length > 2 ? 2 : 1, n = 1;
+      if (e.sessions.some(x => x.kind === 'final')) continue;
+      const F = fill ? 3 : e.chapters.length > 2 ? 2 : 1;
+      let n = 1;
       const end = at(addDays(e.date, -1));
-      for (let di = end; di >= 0 && di >= end - 2 && left > 0; di--) while (left > 0 && days[di].used < days[di].cap) { put(di, e, null, 'final', n++); left--; }
+      for (let di = end; di >= 0 && di >= end - 2 && n <= F; di--) for (const sl of freeOf(days[di])) { if (n > F) break; put(sl, e, null, 'final', n++); }
     }
-    // 2) préparation de chaque examen, étalée sur sa période
-    const W = ex.map(e => {
-      const win = days.filter(d => d.k < e.date);
-      const slots = win.reduce((a, d) => a + Math.max(0, d.cap - d.used), 0);
-      const span = win.length, revPer = span >= 14 ? 2 : span >= 6 ? 1 : 0;
-      const learn = [], revs = [], needR = new Map();
-      let N = 0;
-      e.chapters.forEach(ch => {
-        const dl = cnt(e, ch, 'learn'), nl = Math.max(0, (ch.mastered ? 0 : (+ch.difficulty || 2)) - dl);
-        for (let i = 0; i < nl; i++) learn.push({ ch, n: dl + i + 1 });
-        const dr = cnt(e, ch, 'review'), nr = Math.max(0, (ch.mastered ? 1 : revPer) - dr);
-        N += nl + nr;
-        if (nl) needR.set(ch.id, nr);
-        else for (let i = 0; i < nr; i++) revs.push({ ch, n: dr + i + 1, due: ch.mastered ? Math.floor(span * 0.6) : i * 3 });
-      });
-      return { e, span, slots: Math.max(1, slots), learn, revs, needR, N, el: 0, done: 0 };
-    });
-    days.forEach((d, di) => {
-      let last = null;
-      const free = d.cap - d.used;
-      for (let s = 0; s < free; s++) {
-        W.forEach(w => { if (d.k < w.e.date) w.el++; });
-        let best = null, bs = -1e9;
-        for (const w of W) {
-          if (d.k >= w.e.date) continue;
-          if (!w.learn.length && !w.revs.some(r => r.due <= di)) continue;
-          const def = (w.N * w.el) / w.slots - w.done;
-          const urgent = w.learn.length + w.revs.length >= w.slots - w.el + 1;
-          if (def <= 0 && !urgent) continue;
-          const sc = (urgent ? 100 : 0) + def + ((+w.e.importance || 1) - 1) * 0.15 - (last === w ? 0.35 : 0);
-          if (sc > bs) { bs = sc; best = w; }
-        }
-        if (!best) continue;
-        const ri = best.revs.findIndex(r => r.due <= di);
-        const t = ri >= 0 ? { ...best.revs.splice(ri, 1)[0], kind: 'review' } : { ...best.learn.shift(), kind: 'learn' };
-        put(di, best.e, t.ch, t.kind, t.n); best.done++; last = best;
-        if (t.kind === 'learn' && !best.learn.some(x => x.ch === t.ch)) {
-          const r = best.needR.get(t.ch.id) || 0, gaps = [1, 4, 9];
-          for (let i = 0; i < r; i++) best.revs.push({ ch: t.ch, n: cnt(best.e, t.ch, 'review') + i + 1, due: di + gaps[i] });
-        }
-      }
-    });
-    // 3) ce qui n'a pas trouvé de place : premier créneau libre avant l'examen
-    for (const w of W) {
-      const end = at(addDays(w.e.date, -1));
-      for (let di = 0; di <= end && (w.learn.length || w.revs.length); di++) {
-        while (days[di].used < days[di].cap && w.learn.length) { const t = w.learn.shift(); put(di, w.e, t.ch, 'learn', t.n); }
-        let ri;
-        while (days[di].used < days[di].cap && (ri = w.revs.findIndex(r => r.due <= di)) >= 0) { const t = w.revs.splice(ri, 1)[0]; put(di, w.e, t.ch, 'review', t.n); }
-      }
-      const miss = w.learn.length + w.revs.filter(r => r.due <= end).length;
-      if (miss) res.missing.push(`${w.e.subject} (${miss})`);
-    }
-    // 4) temps libre restant : révisions supplémentaires (option)
-    if (st.extra) {
-      const turn = {};
+    if (fill) {
+      // 2a) à quelle matière va chaque créneau
+      const imp = e => [1, 1.25, 1.5][(+e.importance || 1) - 1] || 1;
+      const weight = e => e.chapters.reduce((a, c) => a + (c.mastered ? 0.5 : diffOf(c)), 0) * imp(e);
+      const acc = {}, got = {}, own = {};
+      ex.forEach(e => { acc[e.id] = 0; got[e.id] = 0; own[e.id] = []; });
       days.forEach((d, di) => {
-        while (d.used < d.cap) {
-          const e = ex.find(x => x.date > d.k);
-          if (!e) break;
-          const chs = [...e.chapters].sort((a, b) => (+b.difficulty || 2) - (+a.difficulty || 2));
-          turn[e.id] = (turn[e.id] || 0) + 1;
-          put(di, e, chs[(turn[e.id] - 1) % chs.length], 'review', 0);
+        const act = ex.filter(e => e.date > d.k);
+        let prev = null, run = 0;
+        for (const sl of freeOf(d)) {
+          if (!act.length) break;
+          const sh = act.map(e => weight(e) / Math.max(1, between(d.k, e.date))), tot = sh.reduce((a, b) => a + b, 0) || 1;
+          act.forEach((e, i) => { acc[e.id] += sh[i] / tot; });
+          let pick = null, bs = -1e9;
+          for (const e of act) { const v = acc[e.id] - got[e.id]; if (v > bs) { bs = v; pick = e; } }
+          if (prev && run === 1 && acc[prev.id] - got[prev.id] > -1) pick = prev; // blocs de deux séances
+          run = pick === prev ? run + 1 : 1; prev = pick;
+          got[pick.id]++; own[pick.id].push({ sl, di });
         }
       });
+      // 2b) le contenu des séances de chaque matière
+      for (const e of ex) {
+        const list = own[e.id], chs = e.chapters;
+        const sumD = chs.reduce((a, c) => a + (c.mastered ? 0 : diffOf(c)), 0) || 1;
+        const budget = Math.round(list.length * 0.5);
+        const learnQ = [], due = [], last = {};
+        chs.forEach(c => {
+          last[c.id] = -999;
+          if (c.mastered) return;
+          const want = Math.min(12, Math.max(diffOf(c), Math.round((budget * diffOf(c)) / sumD)));
+          for (let i = cnt(e, c, 'learn'); i < want; i++) learnQ.push({ ch: c, n: i + 1 });
+        });
+        for (const { sl, di } of list) {
+          const ri = due.findIndex(r => r.due <= di);
+          let t;
+          if (ri >= 0) t = { ...due.splice(ri, 1)[0], kind: 'review' };
+          else if (learnQ.length) t = { ...learnQ.shift(), kind: 'learn' };
+          else {
+            const ready = chs.filter(c => !learnQ.some(x => x.ch === c));
+            const c = ready.sort((a, b) => (di - last[b.id]) * diffOf(b) - (di - last[a.id]) * diffOf(a))[0];
+            t = { ch: c, n: 0, kind: 'review' };
+          }
+          put(sl, e, t.ch, t.kind, t.n); last[t.ch.id] = di;
+          if (t.kind === 'learn' && !learnQ.some(x => x.ch === t.ch)) [1, 4].forEach((g, i) => due.push({ ch: t.ch, n: i + 1, due: di + g }));
+        }
+        if (learnQ.length) res.missing.push(`${e.subject} (${learnQ.length})`);
+      }
+    } else {
+      // 2) minimum nécessaire, étalé sur la période de chaque examen
+      const W = ex.map(e => {
+        const win = days.filter(d => d.k < e.date);
+        const slots = win.reduce((a, d) => a + freeOf(d).length, 0);
+        const span = win.length, revPer = span >= 14 ? 2 : span >= 6 ? 1 : 0;
+        const learn = [], revs = [], needR = new Map();
+        let N = 0;
+        e.chapters.forEach(ch => {
+          const dl = cnt(e, ch, 'learn'), nl = Math.max(0, (ch.mastered ? 0 : diffOf(ch)) - dl);
+          for (let i = 0; i < nl; i++) learn.push({ ch, n: dl + i + 1 });
+          const dr = cnt(e, ch, 'review'), nr = Math.max(0, (ch.mastered ? 1 : revPer) - dr);
+          N += nl + nr;
+          if (nl) needR.set(ch.id, nr);
+          else for (let i = 0; i < nr; i++) revs.push({ ch, n: dr + i + 1, due: ch.mastered ? Math.floor(span * 0.6) : i * 3 });
+        });
+        return { e, slots: Math.max(1, slots), learn, revs, needR, N, el: 0, done: 0 };
+      });
+      days.forEach((d, di) => {
+        let lastW = null;
+        for (const sl of freeOf(d)) {
+          W.forEach(w => { if (d.k < w.e.date) w.el++; });
+          let best = null, bs = -1e9;
+          for (const w of W) {
+            if (d.k >= w.e.date || (!w.learn.length && !w.revs.some(r => r.due <= di))) continue;
+            const def = (w.N * w.el) / w.slots - w.done, urgent = w.learn.length + w.revs.length >= w.slots - w.el + 1;
+            if (def <= 0 && !urgent) continue;
+            const sc = (urgent ? 100 : 0) + def + ((+w.e.importance || 1) - 1) * 0.15 - (lastW === w ? 0.35 : 0);
+            if (sc > bs) { bs = sc; best = w; }
+          }
+          if (!best) continue;
+          const ri = best.revs.findIndex(r => r.due <= di);
+          const t = ri >= 0 ? { ...best.revs.splice(ri, 1)[0], kind: 'review' } : { ...best.learn.shift(), kind: 'learn' };
+          put(sl, best.e, t.ch, t.kind, t.n); best.done++; lastW = best;
+          if (t.kind === 'learn' && !best.learn.some(x => x.ch === t.ch)) {
+            const r = best.needR.get(t.ch.id) || 0, gaps = [1, 4, 9];
+            for (let i = 0; i < r; i++) best.revs.push({ ch: t.ch, n: cnt(best.e, t.ch, 'review') + i + 1, due: di + gaps[i] });
+          }
+        }
+      });
+      for (const w of W) {
+        const end = at(addDays(w.e.date, -1));
+        for (let di = 0; di <= end && (w.learn.length || w.revs.length); di++) for (const sl of freeOf(days[di])) {
+          if (w.learn.length) { const t = w.learn.shift(); put(sl, w.e, t.ch, 'learn', t.n); continue; }
+          const ri = w.revs.findIndex(r => r.due <= di); if (ri < 0) break;
+          const t = w.revs.splice(ri, 1)[0]; put(sl, w.e, t.ch, 'review', t.n);
+        }
+        const miss = w.learn.length + w.revs.filter(r => r.due <= end).length;
+        if (miss) res.missing.push(`${w.e.subject} (${miss})`);
+      }
     }
-    // créneaux horaires : à la suite des séances déjà faites du jour
-    const slotNext = {};
-    S.exams.forEach(e => e.sessions.forEach(s => { slotNext[s.date] = Math.max(slotNext[s.date] ?? 0, (s.slot ?? 0) + 1); }));
-    out.sort((a, b) => a.di - b.di);
-    for (const o of out) {
-      const k = days[o.di].k;
-      const slot = slotNext[k] ?? 0; slotNext[k] = slot + 1;
-      o.e.sessions.push({ id: uid(), chapterId: o.ch ? o.ch.id : null, kind: o.kind, n: o.n, date: k, slot, done: false });
-    }
+    days.forEach(d => d.slots.forEach(sl => {
+      if (!sl.item) return;
+      const { e, ch, kind, n } = sl.item;
+      e.sessions.push({ id: uid(), chapterId: ch ? ch.id : null, kind, n, date: d.k, start: sl.start, done: false });
+    }));
   }
-  S.exams.forEach(e => { e.sessions.sort((a, b) => a.date.localeCompare(b.date) || a.slot - b.slot); saveExam(e); });
+  S.exams.forEach(e => { e.sessions.sort((a, b) => a.date.localeCompare(b.date) || startOf(a) - startOf(b)); saveExam(e); });
   S.settings.planAt = Date.now(); saveSettings();
   return res;
 }
@@ -352,15 +412,15 @@ const replanSoon = () => { clearTimeout(replanTimer); replanTimer = setTimeout((
 
 /* ---------- lecture ---------- */
 const chapterOf = (e, id) => e.chapters.find(c => c.id === id);
-const allSessions = () => S.exams.flatMap(e => (e.sessions || []).map(s => ({ s, e }))).sort((a, b) => a.s.date.localeCompare(b.s.date) || a.s.slot - b.s.slot);
-const startMin = () => { const [h, m] = (S.settings.startTime || '14:00').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
-const timeOf = s => { const L = +S.settings.sessionMin || 45, a = startMin() + (s.slot || 0) * (L + 10); return `${hm(a)}–${hm(a + L)}`; };
+const startOf = s => s.start ?? (slotTimes(s.date)[s.slot || 0] ?? 600 + (s.slot || 0) * (len() + 10));
+const allSessions = () => S.exams.flatMap(e => (e.sessions || []).map(s => ({ s, e }))).sort((a, b) => a.s.date.localeCompare(b.s.date) || startOf(a.s) - startOf(b.s));
+const timeOf = s => { const a = startOf(s); return `${hm(a)}–${hm(a + len())}`; };
 function labelOf(e, s) {
   const ch = chapterOf(e, s.chapterId);
-  if (s.kind === 'final') return { title: 'Révision générale', kind: 'Veille d’examen' };
+  if (s.kind === 'final') return s.n === 3 ? { title: 'Examen blanc', kind: 'Conditions réelles' } : { title: 'Révision générale', kind: 'Veille d’examen' };
   const t = ch ? ch.title : 'Chapitre';
   if (s.kind === 'learn') return { title: t, kind: s.n > 1 ? `Apprendre · séance ${s.n}` : 'Apprendre' };
-  return { title: t, kind: s.n ? `Rappel ${s.n}` : 'Révision en plus' };
+  return { title: t, kind: s.n ? `Rappel ${s.n}` : 'Exercices et révision' };
 }
 function progress(e) {
   const ss = e.sessions || [], d = ss.filter(s => s.done).length;
@@ -445,7 +505,7 @@ function viewWeek() {
     </div>
     <div class="week" id="weeklist">${days.map(k => {
       const ss = list.filter(x => x.s.date === k), exs = S.exams.filter(e => e.date === k);
-      const avail = +S.settings.avail[(parse(k).getDay() + 6) % 7] || 0;
+      const avail = slotTimes(k).length * L;
       const isOff = off.has(k);
       return `<div class="day ${k === T ? 'today' : ''} ${isOff ? 'off' : ''}">
         <div class="dh"><b>${esc(fmt(k, { weekday: 'short', day: 'numeric' }))}</b><span>${isOff ? 'Congé' : ss.length ? dur(ss.length * L) : avail ? 'Libre' : '—'}</span></div>
@@ -479,22 +539,26 @@ function viewExams() {
 }
 
 function viewSettings() {
-  const st = S.settings;
+  const st = S.settings, n = perDay(), L = len();
+  const days = st.days || Array(7).fill(true);
   return `
-    <div class="hero"><h2>Mes <span class="mark">disponibilités</span></h2><p>Le temps que tu peux consacrer aux révisions chaque jour. Le planning se recalcule à chaque changement, sans toucher aux séances déjà faites.</p></div>
-    <div class="set">${DAYS.map(([n], i) => `<div class="row"><span class="lb">${n}</span><div class="step"><button data-act="av" data-i="${i}" data-d="-30" aria-label="Moins de temps le ${n.toLowerCase()}">−</button><output>${st.avail[i] ? dur(st.avail[i]) : 'Repos'}</output><button data-act="av" data-i="${i}" data-d="30" aria-label="Plus de temps le ${n.toLowerCase()}">+</button></div></div>`).join('')}</div>
+    <div class="hero"><h2>Mes <span class="mark">horaires</span></h2><p>Tes plages de travail et tes jours de révision. Le planning se recalcule à chaque changement, sans toucher aux séances déjà faites.</p></div>
+    <div class="set">
+      <div class="row" style="flex-wrap:wrap;padding:12px 0;gap:10px"><span class="lb">Jours de révision</span><div style="display:flex;gap:6px">${DAYS.map(([nm], i) => `<button class="ib" style="width:40px;height:40px;border-radius:50%;font-weight:700;${days[i] ? 'background:var(--ink);color:var(--bg)' : ''}" data-act="dayt" data-i="${i}" aria-pressed="${!!days[i]}" aria-label="${nm}">${nm[0]}</button>`).join('')}</div></div>
+      ${(st.blocks || []).map((b, i) => `<div class="row"><span class="lb">Plage ${i + 1}</span><div style="display:flex;align-items:center;gap:6px"><input type="time" class="in-t" style="width:112px" data-bk="${i}" data-f2="from" value="${esc(b.from)}" aria-label="Début plage ${i + 1}"><span>–</span><input type="time" class="in-t" style="width:112px" data-bk="${i}" data-f2="to" value="${esc(b.to)}" aria-label="Fin plage ${i + 1}"><button class="mini" data-act="delblock" data-i="${i}" aria-label="Retirer la plage ${i + 1}">✕</button></div></div>`).join('')}
+      <div class="row"><button class="mini" data-act="addblock" style="color:var(--ink);text-decoration:underline">+ Ajouter une plage horaire</button><span style="font-size:14px;color:var(--mute)">${n} séance${n > 1 ? 's' : ''} par jour · ${dur(n * L)}</span></div>
+    </div>
     <div class="sec"><h3>Séances</h3><div class="set">
-      <div class="row" style="flex-wrap:wrap;padding:10px 0"><span class="lb">Durée d’une séance</span><div class="seg" style="flex:1;min-width:230px">${[30, 45, 60, 90].map(m => `<button data-act="len" data-v="${m}" aria-pressed="${st.sessionMin === m}">${dur(m)}</button>`).join('')}</div></div>
-      <div class="row"><label for="startTime">Heure de la première séance</label><input id="startTime" type="time" class="in-t" style="width:130px" value="${esc(st.startTime)}"></div>
-      <div class="row"><span class="lb" id="xl">Révisions en plus sur le temps libre</span><button class="sw" role="switch" aria-labelledby="xl" aria-checked="${!!st.extra}" data-act="extra"></button></div>
-    </div><p style="font-size:13px;color:var(--mute);margin:8px 4px 0">Une pause de 10 min est prévue entre deux séances.</p></div>
+      <div class="row" style="flex-wrap:wrap;padding:10px 0"><span class="lb">Durée d’une séance</span><div class="seg" style="flex:1;min-width:250px">${[30, 45, 50, 60, 90].map(m => `<button data-act="len" data-v="${m}" aria-pressed="${st.sessionMin === m}">${dur(m)}</button>`).join('')}</div></div>
+      <div class="row"><span class="lb" id="xl">Remplir tout mon temps disponible</span><button class="sw" role="switch" aria-labelledby="xl" aria-checked="${st.extra !== false}" data-act="extra"></button></div>
+    </div><p style="font-size:13px;color:var(--mute);margin:8px 4px 0">Pause de 10 min entre deux séances. Désactivé, l’appli ne prévoit que le minimum nécessaire pour chaque chapitre.</p></div>
     <div class="sec"><h3>Jours sans révision</h3><div class="set">
-      <div class="offs">${st.off.length ? st.off.map((o, i) => `<div class="off"><span><b>${esc(o.label || 'Congé')}</b> · ${esc(fmt(o.from, { day: 'numeric', month: 'short' }))}${o.to && o.to !== o.from ? ' – ' + esc(fmt(o.to, { day: 'numeric', month: 'short' })) : ''}</span><button class="mini" data-act="deloff" data-i="${i}">Retirer</button></div>`).join('') : '<span style="font-size:14px;color:var(--mute)">Aucun pour l’instant (Noël, voyage, travail…)</span>'}</div>
+      <div class="offs">${st.off.length ? st.off.map((o, i) => `<div class="off"><span><b>${esc(o.label || 'Congé')}</b> · ${esc(fmt(o.from, { day: 'numeric', month: 'short' }))}${o.to && o.to !== o.from ? ' – ' + esc(fmt(o.to, { day: 'numeric', month: 'short' })) : ''}</span><button class="mini" data-act="deloff" data-i="${i}">Retirer</button></div>`).join('') : '<span style="font-size:14px;color:var(--mute)">Aucun pour l’instant (fête, voyage, travail…)</span>'}</div>
       <div class="grid3"><input id="offLabel" class="in-t wide" placeholder="Nom (ex. Noël en famille)"><input id="offFrom" type="date" class="in-t" aria-label="Du"><input id="offTo" type="date" class="in-t" aria-label="Au"><button class="btn soft wide" data-act="addoff">Ajouter ces jours</button></div>
     </div></div>
     <div class="sec"><h3>Planning</h3>
       <div class="actions"><button class="btn" data-act="replan">Recalculer maintenant</button><button class="btn soft" data-act="ics">Exporter vers mon calendrier</button><button class="btn soft" data-act="copy">Copier le planning</button></div>
-      <div class="actions"><button class="btn soft" data-act="backup">Sauvegarder mes données</button><button class="btn soft" data-act="restore">Restaurer une sauvegarde</button></div>
+      <div class="actions"><button class="btn soft" data-act="backup">Sauvegarder mes données</button><button class="btn soft" data-act="restore">Restaurer une sauvegarde</button><button class="btn soft" data-act="import">Importer un code</button></div>
       <p style="font-size:13px;color:var(--mute)">Tes données sont enregistrées sur cet appareil uniquement. Fais une sauvegarde de temps en temps, ou pour passer à un autre appareil.${st.planAt ? ` Dernier calcul : ${esc(new Date(st.planAt).toLocaleString('fr-CH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}.` : ''}</p>
       <div class="actions"><button class="btn danger" data-act="reset">Tout effacer</button></div>
     </div>`;
@@ -535,9 +599,9 @@ function ask(text, ok, danger, extra) {
     const box = document.createElement('div');
     box.className = 'scrim';
     box.innerHTML = `<div class="sheet" role="alertdialog" aria-modal="true" style="max-width:420px"><h2 style="font-size:20px">${esc(text)}</h2>${extra || ''}<div class="foot"><span></span><div style="display:flex;gap:8px"><button class="btn soft" data-r="0">Annuler</button><button class="btn ${danger ? 'danger' : 'hi'}" data-r="1">${esc(ok)}</button></div></div></div>`;
-    box.addEventListener('click', ev => { const r = ev.target.closest('[data-r]'); if (r || ev.target === box) { const v = r?.dataset.r === '1' ? (box.querySelector('input')?.value ?? true) : false; box.remove(); res(v); } });
+    box.addEventListener('click', ev => { const r = ev.target.closest('[data-r]'); if (r || ev.target === box) { const v = r?.dataset.r === '1' ? (box.querySelector('input,textarea')?.value ?? true) : false; box.remove(); res(v); } });
     document.body.appendChild(box);
-    box.querySelector('input,[data-r="1"]')?.focus();
+    box.querySelector('input,textarea,[data-r="1"]')?.focus();
   });
 }
 let toastT = 0;
@@ -558,14 +622,19 @@ document.addEventListener('click', async ev => {
       const { e, s } = findS(el.dataset.e, el.dataset.s); if (!s) break;
       const k = addDays(s.date, 1);
       if (k >= e.date) { toast('Impossible : l’examen est le lendemain'); break; }
-      s.date = k; s.slot = Math.max(-1, ...allSessions().filter(x => x.s.date === k && x.s !== s).map(x => x.s.slot)) + 1;
+      const used = new Set(allSessions().filter(x => x.s.date === k && x.s !== s).map(x => startOf(x.s)));
+      const free = slotTimes(k).find(t => !used.has(t));
+      s.date = k; s.start = free ?? Math.max(toMin('18:00'), ...used) + 10; delete s.slot;
       saveExam(e); render(); toast('Reporté à demain'); break;
     }
     case 'replan': replan('Planning recalculé'); break;
     case 'wk': UI.weekOff = +el.dataset.d === 0 ? 0 : UI.weekOff + +el.dataset.d; render(); break;
     case 'new': openEditor(null); setTimeout(() => $('#fSubject')?.focus(), 50); break;
     case 'edit': { const e = S.exams.find(x => x.id === el.dataset.e); if (e) openEditor(e); break; }
-    case 'av': { const i = +el.dataset.i; S.settings.avail[i] = Math.max(0, Math.min(720, (+S.settings.avail[i] || 0) + +el.dataset.d)); saveSettings(); render(); replanSoon(); break; }
+    case 'dayt': { const i = +el.dataset.i; S.settings.days = (S.settings.days || Array(7).fill(true)).map((v, j) => (j === i ? !v : v)); saveSettings(); render(); replanSoon(); break; }
+    case 'addblock': S.settings.blocks = [...(S.settings.blocks || []), { from: '14:00', to: '16:00' }]; saveSettings(); render(); replanSoon(); break;
+    case 'delblock': S.settings.blocks.splice(+el.dataset.i, 1); saveSettings(); render(); replanSoon(); break;
+    case 'import': { const c = await ask('Colle le code de ton planning', 'Importer', false, '<textarea class="in-t" style="min-height:120px;padding:10px;margin-bottom:14px;font-size:14px" aria-label="Code du planning"></textarea>'); if (c && c !== true) importCode(c); break; }
     case 'len': S.settings.sessionMin = +el.dataset.v; saveSettings(); render(); replanSoon(); break;
     case 'extra': S.settings.extra = !S.settings.extra; saveSettings(); render(); replanSoon(); break;
     case 'addoff': {
@@ -628,7 +697,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const t = ev.target;
   if (UI.draft && t.dataset.mast) { const c = UI.draft.chapters.find(x => x.id === t.dataset.mast); if (c) c.mastered = t.checked; }
-  if (t.id === 'startTime' && t.value) { S.settings.startTime = t.value; saveSettings(); }
+  if (t.dataset.bk && t.value) { const b = S.settings.blocks[+t.dataset.bk]; if (b) { b[t.dataset.f2] = t.value; if (toMin(b.to) <= toMin(b.from)) toast('La fin doit être après le début'); saveSettings(); replanSoon(); } }
 });
 document.addEventListener('keydown', ev => {
   if (ev.key === 'Enter' && ev.target.id === 'newCh') { ev.preventDefault(); $('[data-act="addch"]').click(); }
@@ -637,7 +706,7 @@ document.addEventListener('keydown', ev => {
 
 /* ---------- export ---------- */
 function planText() {
-  const L = +S.settings.sessionMin || 45;
+  const L = len();
   const rows = allSessions().filter(x => x.s.date >= today());
   let out = 'Plan de révisions\n', last = '';
   for (const { e, s } of rows) {
@@ -663,13 +732,13 @@ async function restore(file) {
 }
 async function copyPlan() { try { await navigator.clipboard.writeText(planText()); toast('Planning copié'); } catch { toast('Copie impossible ici'); } }
 async function exportIcs() {
-  const L = +S.settings.sessionMin || 45, st = startMin();
+  const L = len();
   const dt = (k, m) => `${k.replace(/-/g, '')}T${pad(Math.floor(m / 60))}${pad(m % 60)}00`;
   const escI = t => String(t).replace(/[\\,;]/g, c => '\\' + c).replace(/\n/g, '\\n');
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Plan de revisions//FR', 'CALSCALE:GREGORIAN'];
   const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
   for (const { e, s } of allSessions().filter(x => x.s.date >= today())) {
-    const a = st + (s.slot || 0) * (L + 10), l = labelOf(e, s);
+    const a = startOf(s), l = labelOf(e, s);
     lines.push('BEGIN:VEVENT', `UID:${s.id}@plan-revisions`, `DTSTAMP:${stamp}`, `DTSTART:${dt(s.date, a)}`, `DTEND:${dt(s.date, a + L)}`, `SUMMARY:${escI(`${e.subject} · ${l.title}`)}`, `DESCRIPTION:${escI(l.kind)}`, 'BEGIN:VALARM', 'TRIGGER:-PT10M', 'ACTION:DISPLAY', 'DESCRIPTION:Révision', 'END:VALARM', 'END:VEVENT');
   }
   for (const e of S.exams.filter(x => x.date >= today())) {
@@ -681,11 +750,30 @@ async function exportIcs() {
   toast('Ouvre le fichier pour l’ajouter à ton calendrier');
 }
 
+/* ---------- import d'un planning tout prêt ---------- */
+function decodeCode(c) {
+  const b = String(c).trim().replace(/^.*#import=/, '').replace(/-/g, '+').replace(/_/g, '/');
+  const bin = atob(b + '==='.slice((b.length + 3) % 4));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, ch => ch.charCodeAt(0))));
+}
+async function importCode(c) {
+  let x;
+  try { x = decodeCode(c); if (!Array.isArray(x.exams)) throw 0; } catch { toast('Code non reconnu'); return; }
+  const names = x.exams.map(e => e.subject).join(', ');
+  if (S.exams.length && !(await ask(`Remplacer ton planning actuel par celui-ci (${names}) ?`, 'Remplacer', true))) return;
+  S.exams = x.exams.map((e, i) => ({ id: uid(), subject: String(e.subject || 'Examen'), date: String(e.date), time: e.time || '', color: e.color || COLORS[i % COLORS.length], importance: +e.importance || 1,
+    chapters: (e.chapters || []).map(c2 => ({ id: uid(), title: String(c2.title || c2), difficulty: +c2.difficulty || 2, mastered: !!c2.mastered })), sessions: [] }));
+  S.settings = migrate({ ...defSettings(), ...(x.settings || {}) });
+  sortExams(); UI.tab = 'today';
+  replan(`Planning importé : ${names}`);
+}
+
 /* ---------- démarrage ---------- */
 function start() {
   cacheLoad();
   S.ready = true; S.mode = 'local';
   render();
+  if (location.hash.startsWith('#import=')) { const c = location.hash; history.replaceState(null, '', location.pathname); setTimeout(() => importCode(c), 300); }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 start();
