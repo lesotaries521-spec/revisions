@@ -4,116 +4,185 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Révisions</title>
-<meta name="description" content="Mes cours par matière : résumés, cartes, exercices, séries et PDF.">
-<meta name="theme-color" content="#ffffff">
+<meta name="description" content="Mon classeur de cours : résumés complets, cartes, exercices, séries et PDF.">
+<meta name="theme-color" content="#f3f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1626" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Révisions">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-512.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1626);--ink:light-dark(#13203a,#eef2fa);--mute:light-dark(#5d6882,#9ba7c0);--line:light-dark(#e5e8ef,#22304b);--card:light-dark(#f3f5f9,#16223a);--hi:#ffd43b;--red:light-dark(#d93a2b,#ff6b5e);--green:light-dark(#1d9e5c,#4fd08a)}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(vendor/fonts/archivo-latin-wdth-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(vendor/fonts/archivo-latin-ext-wdth-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2113,U+A720-A7FF}
+@font-face{font-family:JBM;font-display:swap;src:url(vendor/fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;
+  --desk:light-dark(#f3f5f9,#0e1626);--sheet:light-dark(#ffffff,#172238);--sheet2:light-dark(#f7f8fb,#1c2942);
+  --ink:light-dark(#14213d,#eef2fa);--mute:light-dark(#5b6478,#9aa6bf);--rule:light-dark(#dce1ea,#2a3854);
+  --pen:light-dark(#d93a3f,#ff6b6f);--ok:light-dark(#178a52,#44cf86);--lines:light-dark(#dbe7f7,#263553);
+  --c:#ffd43b;--shadow:light-dark(0 1px 0 #dce1ea,0 1px 0 #0003)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,h4{font-family:Archivo,Inter,sans-serif;line-height:1.1;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif;font-stretch:98%;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4{margin:0;line-height:1.05}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;text-align:inherit}
-a{color:inherit}
-:focus-visible{outline:3px solid #2f7ff0;outline-offset:2px;border-radius:8px}
-.mark{background:linear-gradient(transparent 52%,var(--m,var(--hi)) 52%,var(--m,var(--hi)) 92%,transparent 92%);padding:0 .12em}
-header{max-width:900px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 18px 4px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-header h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
-header a.set{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--card);text-decoration:none}
-header svg{width:22px;height:22px}
-main{max-width:900px;margin:0 auto;padding:8px 18px calc(env(safe-area-inset-bottom) + 40px)}
-.sub{color:var(--mute);margin:4px 0 18px}
-.back{display:inline-flex;align-items:center;gap:4px;font-weight:700;min-height:44px;color:var(--mute);text-decoration:none}
-.back svg{width:20px;height:20px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.tile{display:block;border-radius:22px;background:var(--card);overflow:hidden;text-decoration:none}
-.tile .top{background:var(--c);color:#13203a;padding:16px 16px 14px}
-.tile h2{font-size:26px;font-weight:800;letter-spacing:-.01em}
-.tile .top p{margin:4px 0 0;font-weight:600;font-size:14px}
-.tile .bot{padding:12px 16px 14px;font-size:14px;color:var(--mute);display:grid;gap:8px}
-.bar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--hi))}
-.ph{border-radius:22px;padding:16px 18px;background:var(--c);color:#13203a;margin:4px 0 16px}
-.ph h2{font-size:clamp(24px,6vw,34px);font-weight:800;letter-spacing:-.02em}
-.ph p{margin:6px 0 0;font-weight:600;font-size:15px}
-.seg{display:flex;gap:6px;overflow-x:auto;padding:4px;background:var(--card);border-radius:14px;margin-bottom:16px;scrollbar-width:none}
-.seg a{flex:1 0 auto;text-align:center;padding:9px 14px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;color:var(--mute);white-space:nowrap}
-.seg a[aria-current=page]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002}
-.list{display:grid;gap:8px}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;text-decoration:none;min-height:60px}
-.row .t1{font-weight:700;line-height:1.3}
-.row .t2{font-size:13px;color:var(--mute);margin-top:2px}
-.row b.chev{font-size:22px;color:var(--mute)}
-.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:99px;background:var(--bg);font-weight:700;font-size:14px;text-decoration:none;border:1.5px solid var(--line)}
-.chip.no{color:var(--mute);border-style:dashed}
-.chip svg{width:16px;height:16px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;font-weight:700;background:var(--ink);color:var(--bg);text-decoration:none}
-.btn.hi{background:var(--hi);color:#13203a}.btn.soft{background:var(--card);color:var(--ink)}
-.btn.ko{background:transparent;color:var(--red);border:2px solid currentColor}.btn.ok{background:var(--green);color:#fff}
-.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
-.btn[disabled]{opacity:.45;pointer-events:none}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-.note{border-radius:16px;padding:14px 16px;background:color-mix(in srgb,var(--hi) 28%,var(--bg));display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:3px solid #2f7ff0;outline-offset:2px;border-radius:6px}
+.hl{background:linear-gradient(transparent 56%,var(--c) 56%,var(--c) 92%,transparent 92%);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .06em}
+.wrap{max-width:860px;margin:0 auto;padding:0 18px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--desk) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-bottom-color:var(--rule)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:56px;padding-top:env(safe-area-inset-top)}
+.brand{font-weight:850;font-stretch:72%;font-size:24px;letter-spacing:-.01em}
+.crumb{display:flex;align-items:center;gap:2px;font-weight:650;color:var(--mute);min-height:44px;padding-right:6px}
+.crumb svg{width:22px;height:22px}
+.top .sp{flex:1}
+.iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:var(--sheet);box-shadow:var(--shadow)}
+.iconbtn svg{width:21px;height:21px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 48px)}
+.today{margin:14px 0 18px}
+.today .d{color:var(--mute);font-weight:600;font-size:15px}
+.today h1{font-weight:850;font-stretch:70%;font-size:clamp(38px,11vw,64px);letter-spacing:-.015em;margin-top:2px}
+.today p{margin:6px 0 0;color:var(--mute);max-width:44ch}
+.divs{display:grid;gap:14px}
+.div{position:relative;display:block;background:var(--sheet);border-radius:6px 22px 22px 6px;padding:18px 18px 16px 26px;box-shadow:var(--shadow);overflow:hidden}
+.div::before{content:"";position:absolute;inset:0 auto 0 0;width:10px;background:var(--c)}
+.div .name{font-weight:860;font-stretch:66%;font-size:clamp(40px,13vw,72px);letter-spacing:-.01em;line-height:.95;display:block}
+.div .name .ink{position:relative;z-index:1}
+.div .name .bar{position:absolute;left:-.04em;bottom:.08em;height:.36em;background:var(--c);z-index:0;border-radius:2px;opacity:.9}
+.div .name .track{position:absolute;left:-.04em;right:-.04em;bottom:.08em;height:.36em;background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:2px}
+.div .namewrap{position:relative;display:inline-block;padding-right:.08em}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:750;font-size:17px;margin-right:4px}
+.facts .due{background:var(--ink);color:var(--sheet);font-weight:750;font-size:13px;padding:3px 10px;border-radius:99px;align-self:center}
+.div.ext .name{font-size:clamp(30px,9vw,48px)}
+.tip{margin:16px 0;padding:14px 16px;border-radius:14px;background:var(--sheet);box-shadow:var(--shadow);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tip p{margin:0;max-width:52ch}
+.head{margin:10px 0 16px}
+.head .k{display:flex;align-items:center;gap:8px;color:var(--mute);font-weight:650;font-size:14px}
+.head .k i{width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.head h1{font-weight:860;font-stretch:68%;font-size:clamp(36px,10.5vw,60px);letter-spacing:-.012em;margin-top:6px}
+.head h1.long{font-size:clamp(30px,8.4vw,48px)}
+.head p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.meter{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:14px;color:var(--mute);font-weight:600}
+.meter .m{flex:1;max-width:260px;height:10px;border-radius:3px;background:color-mix(in srgb,var(--c) 22%,transparent);overflow:hidden}
+.meter .m i{display:block;height:100%;background:var(--c)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.tabs{display:flex;gap:4px;margin:18px 0 0;overflow-x:auto;scrollbar-width:none;padding:0 2px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:0 0 auto;padding:10px 12px 9px;border-radius:12px 12px 0 0;font-weight:700;font-size:14.5px;color:var(--mute);background:color-mix(in srgb,var(--sheet) 55%,transparent)}
+.tabs a[aria-current=page]{background:var(--sheet);color:var(--ink);box-shadow:inset 0 3px 0 var(--c)}
+.panel{background:var(--sheet);border-radius:0 18px 18px 18px;padding:8px 0;box-shadow:var(--shadow);min-height:120px}
+.panel.pad{padding:16px 18px 20px}
+.rows{display:grid}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--rule)}
+.row:first-child{border-top:0}
+.row .no{font-weight:860;font-stretch:66%;font-size:32px;line-height:1;text-align:center;position:relative}
+.row .no span{position:relative;z-index:1}
+.row .no::after{content:"";position:absolute;left:12%;right:12%;bottom:2px;height:9px;background:var(--c);opacity:.75;border-radius:2px}
+.row .t1{font-weight:700;line-height:1.25;display:block}
+.row .t2{font-size:13px;color:var(--mute);margin-top:3px;display:flex;gap:4px 12px;flex-wrap:wrap}
+.row .pg{display:block;height:4px;border-radius:2px;background:var(--rule);margin-top:7px;max-width:200px;overflow:hidden}
+.row .pg i{display:block;height:100%;background:var(--c)}
+.row .chev{color:var(--mute);font-size:24px}
+.item{padding:14px 16px;border-top:1px solid var(--rule)}
+.item:first-child{border-top:0}
+.item .t1{font-weight:700}.item .t2{font-size:13px;color:var(--mute);margin-top:2px}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.file{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 13px;border-radius:10px;background:var(--sheet2);border:1px solid var(--rule);font-weight:650;font-size:14px}
+.file svg{width:16px;height:16px;flex:none}
+.file.no{color:var(--mute);border-style:dashed;background:transparent}
+.file.big{min-height:46px;font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:13px;font-weight:750;background:var(--ink);color:var(--sheet)}
+.btn.hi{background:var(--c);color:#14213d}
+.btn.soft{background:var(--sheet);color:var(--ink);box-shadow:var(--shadow)}
+.btn.line{background:transparent;color:var(--ink);border:1.5px solid var(--rule)}
+.btn.sm{min-height:38px;padding:0 13px;font-size:14px;border-radius:10px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.btn svg{width:18px;height:18px;flex:none}
+.doc{font-size:16.5px;line-height:1.6;max-width:68ch}
+.doc h2{font-weight:820;font-stretch:78%;font-size:24px;margin:28px 0 10px;padding-left:12px;border-left:7px solid var(--c);line-height:1.12}
+.doc h2:first-child{margin-top:4px}
+.doc h3{font-weight:760;font-size:18px;margin:20px 0 6px}
+.doc p{margin:0 0 10px}
+.doc ul,.doc ol{margin:0 0 12px;padding-left:22px}
+.doc li{margin:4px 0}
+.doc li::marker{color:color-mix(in srgb,var(--c) 60%,var(--ink))}
+.doc strong{font-weight:720}
+.doc code,.md code{font:14px/1.4 JBM,ui-monospace,Menlo,monospace;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:1px 5px;border-radius:5px}
+.doc pre,.md pre{background:#13203a;color:#e9eef8;border-radius:12px;padding:12px 14px;overflow-x:auto;margin:8px 0 14px;text-align:left}
+.doc pre code,.md pre code{background:none;padding:0;color:inherit;font-size:13px;line-height:1.5}
+.doc .tw{overflow-x:auto;margin:8px 0 16px;border:1px solid var(--rule);border-radius:12px}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:420px}
+.doc th{text-align:left;font-weight:750;background:color-mix(in srgb,var(--c) 30%,var(--sheet));padding:8px 10px}
+.doc td{padding:8px 10px;border-top:1px solid var(--rule);vertical-align:top}
+.doc blockquote{margin:10px 0 16px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--c) 20%,var(--sheet))}
+.doc blockquote p:last-child,.doc blockquote ul:last-child{margin-bottom:0}
+.doc .box-t{font-weight:820;font-stretch:84%;font-size:16px;margin-bottom:4px}
+.docbar{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;padding-bottom:12px;margin-bottom:14px;border-bottom:1px solid var(--rule)}
+.docbar span{color:var(--mute);font-size:14px;font-weight:600}
+.stats{display:flex;gap:8px;margin-bottom:14px}
+.stat{flex:1;border-radius:12px;background:var(--sheet2);padding:10px 12px;border:1px solid var(--rule)}
+.stat b{display:block;font-weight:850;font-stretch:72%;font-size:30px;line-height:1}
+.stat span{font-size:13px;color:var(--mute);font-weight:600}
+.stat.ag b{color:var(--pen)}.stat.kn b{color:var(--ok)}
+.deck-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.dots{display:flex;gap:3px;flex:1;max-width:300px}
+.dots i{flex:1;height:5px;border-radius:2px;background:var(--rule)}
+.dots i.d{background:var(--c)}.dots i.now{background:var(--ink)}
+.scene{perspective:1400px}
+.card3d{position:relative;width:100%;min-height:min(58vh,400px);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.2,1);display:grid}
+.card3d.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:10px;background-color:var(--sheet);box-shadow:0 1px 2px #0002,0 8px 24px -12px #0004;padding:46px 20px 22px;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center;overflow:hidden;position:relative;
+  background-image:linear-gradient(var(--pen),var(--pen)),repeating-linear-gradient(transparent 0 31px,var(--lines) 31px 32px);background-size:100% 2px,100% 100%;background-position:0 34px,0 36px;background-repeat:no-repeat,repeat}
+.face.back{transform:rotateY(180deg)}
+.face .lab{position:absolute;top:9px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:13px;font-weight:650;color:var(--mute)}
+.face .q{font-weight:720;font-size:22px;line-height:1.35}
+.face .a{font-size:19px;line-height:1.5}
+.face .qs{font-size:14px;color:var(--mute)}
+.face .hint{font-size:14px;color:var(--mute);margin-top:6px}
+.fcb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.fcb .btn{min-height:58px;font-size:17px}
+.btn.no{background:transparent;color:var(--pen);border:2px solid currentColor}
+.btn.yes{background:var(--ok);color:#fff}
+.endcard{border-radius:14px;background:var(--sheet2);border:1px solid var(--rule);padding:24px 18px;text-align:center}
+.endcard b{display:block;font-weight:860;font-stretch:70%;font-size:44px}
+.qa{padding:12px 0;border-top:1px solid var(--rule)}
+.qa .q1{font-weight:700}.qa .a1{color:var(--mute);margin-top:3px}
+.qa .del{float:right;color:var(--pen);font-size:14px;font-weight:700;min-height:32px;margin-left:10px}
+textarea.in{width:100%;border:1.5px solid var(--rule);border-radius:12px;background:var(--sheet2);padding:10px 12px;min-height:72px;resize:vertical}
 .sec{margin-top:22px}
-.sec>h3{font-size:20px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.sec>h3 small{font:600 14px Inter,sans-serif;color:var(--mute)}
-.sum{background:var(--card);border-radius:18px;padding:4px 16px 4px 4px}
-.sum ul{margin:10px 0;padding-left:26px}.sum li{margin:8px 0}
-.md code{font:14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--ink) 9%,transparent);padding:1px 5px;border-radius:5px}
-.md pre{background:#13203a;color:#eef2fa;border-radius:12px;padding:12px;overflow-x:auto;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:8px 0;text-align:left}
-.md pre code{background:none;padding:0;color:inherit}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.stats div{background:var(--card);border-radius:14px;padding:10px 12px}
-.stats b{display:block;font:800 26px Archivo,sans-serif}
-.stats span{font-size:13px;color:var(--mute);font-weight:600}
-.deck{margin-top:6px}
-.dk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--mute);font-weight:600;margin-bottom:8px}
-.fc{width:100%;min-height:min(60vh,380px);border-radius:24px;background:var(--card);padding:22px 20px;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center;border:2px solid color-mix(in srgb,var(--c,var(--hi)) 70%,transparent)}
-.fc .lab{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.fc .q{font:700 21px/1.35 Inter,sans-serif}
-.fc .a{font-size:18px;line-height:1.45;border-top:2px dashed var(--line);padding-top:14px}
-.fc .hint{font-size:14px;color:var(--mute)}
-.fcb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.fcb .btn{min-height:56px;font-size:17px}
-.exo{background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:10px}
-.exo h4{font-size:17px;font-weight:800;display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
-.exo h4 small{font:700 12px Inter,sans-serif;padding:2px 8px;border-radius:99px;background:var(--bg);white-space:nowrap}
-.exo details{margin-top:8px;border-radius:12px;background:var(--bg);padding:0 12px}
-.exo summary{cursor:pointer;font-weight:700;min-height:42px;display:flex;align-items:center}
-.ok-t{color:var(--green)}.ko-t{color:var(--red)}
-.qa{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:8px}
-.qa .q1{font-weight:700}.qa .a1{color:var(--mute);margin-top:4px}
-.qa .del{float:right;color:var(--red);font-size:14px;font-weight:700;min-height:32px}
-textarea.in{width:100%;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);padding:10px 12px;min-height:70px;resize:vertical}
-.viewer-bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);display:flex;align-items:center;gap:8px;padding:6px 0;margin-bottom:8px}
-.viewer-bar .ttl{flex:1;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pdfwrap{overflow-x:auto;margin:0 -18px;padding:0 10px}
-#pdf{display:grid;gap:10px;margin:0 auto}
-.pg{background:#fff;border-radius:6px;box-shadow:0 1px 4px #0003;width:100%;aspect-ratio:1/1.414;overflow:hidden}
-.pg canvas{display:block;width:100%;height:auto}
-.pgnum{font-size:12px;color:var(--mute);text-align:center;margin-top:-6px}
-.muted{color:var(--mute)}
-.small{font-size:14px}
-.kbd{font-size:12px;color:var(--mute);text-align:center;margin-top:8px}
-#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:600;max-width:calc(100vw - 32px);transition:.25s;z-index:50;pointer-events:none;text-align:center}
+.sec>h3{font-weight:800;font-stretch:80%;font-size:21px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec>h3 small{font-weight:600;font-stretch:100%;font-size:14px;color:var(--mute)}
+.exo{padding:14px 0 16px;border-top:1px solid var(--rule)}
+.exo:first-child{border-top:0;padding-top:4px}
+.exo h4{font-weight:780;font-stretch:88%;font-size:19px;display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.exo h4 small{font-weight:700;font-stretch:100%;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--sheet2);white-space:nowrap}
+.exo details{margin-top:8px;border-radius:12px;background:var(--sheet2);padding:0 12px;border:1px solid var(--rule)}
+.exo summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.ok-t{color:var(--ok)}.ko-t{color:var(--pen)}
+.vbar{position:sticky;top:calc(env(safe-area-inset-top) + 56px);z-index:15;display:flex;align-items:center;gap:8px;padding:8px 0;background:color-mix(in srgb,var(--desk) 90%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.vbar .ttl{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfwrap{overflow-x:auto;margin:0 -18px;padding:0 12px 20px}
+#pdf{display:grid;gap:12px;margin:0 auto}
+.pgv{background:#fff;border-radius:4px;box-shadow:0 1px 3px #0003,0 10px 30px -18px #0004;width:100%;aspect-ratio:1/1.414;overflow:hidden}
+.pgv canvas{display:block;width:100%;height:auto}
+.muted{color:var(--mute)}.small{font-size:14px}
+.kbd{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+ol.steps{padding-left:20px;margin:0 0 14px}ol.steps li{margin:6px 0}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--sheet);padding:12px 18px;border-radius:14px;font-weight:650;max-width:calc(100vw - 32px);transition:.25s;z-index:50;pointer-events:none;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+@media (hover:none){.kbd{display:none}}
+@media (min-width:760px){.divs{grid-template-columns:1fr 1fr}.div.ext{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <a href="#/" style="text-decoration:none"><h1><span class="mark">Révisions</span></h1></a>
-  <a class="set" href="#/i" aria-label="Fichiers et réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg></a>
-</header>
-<main id="view" aria-live="polite"></main>
+<header class="top" id="top"><div class="wrap" id="topbar"></div></header>
+<main class="wrap" id="view" aria-live="polite"></main>
 <div id="toast" role="status"></div>
 <script>
 {
@@ -122,10 +191,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const enc = encodeURIComponent;
 const LS = 'revisions-cours-v1';
 const DAY = 864e5, IV = [0, 1, 2, 4, 8, 16];
-const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>';
-const DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5"/></svg>';
-
-/* ---------- état ---------- */
+const I = {
+  back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m15 18-6-6 6-6"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg>',
+  box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v11m0 0-4-4m4 4 4-4"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>',
+  cards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V5a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3"/></svg>',
+  ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+};
 let STRUCT = null;
 const PACKS = {};
 const HAVE = new Set();
@@ -133,26 +206,30 @@ const P = { c: {}, x: {}, own: {} };
 const UI = { deck: null, adding: false, showAll: false, lastHash: '#/' };
 try { const s = JSON.parse(localStorage.getItem(LS) || 'null'); if (s) Object.assign(P, s); } catch {}
 const save = () => { try { localStorage.setItem(LS, JSON.stringify(P)); } catch {} };
-
-/* ---------- PDF stockés sur l'appareil (IndexedDB) ---------- */
 const DB = (() => {
   let p;
   const open = () => p || (p = new Promise((res, rej) => { const r = indexedDB.open('revisions-pdf', 1); r.onupgradeneeded = () => r.result.createObjectStore('files'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }));
   const run = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => { const t = db.transaction('files', mode), q = fn(t.objectStore('files')); t.oncomplete = () => res(q && 'result' in q ? q.result : undefined); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error); }); };
-  return { get: k => run('readonly', s => s.get(k)), put: (k, v) => run('readwrite', s => s.put(v, k)), del: k => run('readwrite', s => s.delete(k)), keys: () => run('readonly', s => s.getAllKeys()) };
+  return { get: k => run('readonly', s => s.get(k)), put: (k, v) => run('readwrite', s => s.put(v, k)), keys: () => run('readonly', s => s.getAllKeys()) };
 })();
 const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\.pdf$/, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const loose = s => String(s).toLowerCase().replace(/\.pdf$/, '').replace(/[^a-z0-9]+/g, '');
 const fkey = (subj, name) => subj + ':' + norm(name);
-const has = (subj, name) => HAVE.has(fkey(subj, name));
-
-/* ---------- données ---------- */
 const subjects = () => STRUCT?.subjects || [];
 const subjOf = id => subjects().find(s => s.id === id);
 const folderOf = (s, id) => s?.folders?.find(f => f.id === id);
-const itemOf = (s, id) => { for (const f of s?.folders || []) { const it = f.items.find(i => i.id === id && i.chapter); if (it) return it; } return null; };
+const itemOf = (s, id) => folderOf(s, 'cours')?.items.find(i => i.id === id) || null;
 const chapOf = (s, it) => PACKS[s.pack]?.chapters?.find(c => c.id === it.chapter) || null;
-const allFiles = s => { const out = new Map(); for (const f of s.folders || []) for (const it of f.items) for (const x of [...(it.files || []), ...(it.mine || [])]) out.set(norm(x.name), x.name); return out; };
+const courseItems = s => folderOf(s, 'cours')?.items || [];
+function filesOfSubject(s) {
+  const out = [];
+  for (const f of s.folders || []) for (const it of f.items) for (const x of [...(it.files || []), ...(it.mine || []), ...(it.doc ? [it.doc] : [])]) out.push(x);
+  if (s.all) out.push(s.all);
+  return out;
+}
+const localFiles = s => { const m = new Map(); for (const x of filesOfSubject(s)) if (!x.url) m.set(norm(x.name), x.name); return m; };
+const findFile = (s, name) => filesOfSubject(s).find(x => x.name === name) || null;
+const has = (s, x) => !!x && (!!x.url || HAVE.has(fkey(s.id, x.name)));
 function hash(str) { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
 function cardsOf(s, it) {
   const ch = chapOf(s, it), out = [];
@@ -160,7 +237,6 @@ function cardsOf(s, it) {
   (P.own[`${s.id}:${it.id}`] || []).forEach(c => out.push({ id: 'own:' + c.id, q: c.q, a: c.a, chap: it.title, own: true }));
   return out;
 }
-const courseItems = s => (folderOf(s, 'cours')?.items || []);
 const cardsOfSubject = s => courseItems(s).flatMap(it => cardsOf(s, it));
 const st = id => P.c[id];
 const isDue = id => !st(id) || st(id).d <= Date.now();
@@ -169,13 +245,13 @@ function counts(list) {
   for (const c of list) { const x = st(c.id); if (!x) nw++; else if (x.b === 0) again++; else known++; if (isDue(c.id)) due++; }
   return { nw, again, known, due, total: list.length, pct: list.length ? Math.round(known / list.length * 100) : 0 };
 }
+const numOf = t => (t.match(/^(?:Cours|Chapitre)\s+([0-9]+(?:\.[0-9]+)?[A-Z]?)/) || [])[1] || '';
+const titleOf = t => t.replace(/^(?:Cours|Chapitre)\s+[0-9.]+[A-Z]?\s*[–-]\s*/, '');
 async function loadPack(name, priv) {
   if (PACKS[name]) return;
   if (!priv) { try { const r = await fetch(`content/${name}.json`, { cache: 'no-cache' }); if (r.ok) { PACKS[name] = await r.json(); return; } } catch {} }
   try { const j = JSON.parse(localStorage.getItem('pack-' + name) || 'null'); if (j) PACKS[name] = j; } catch {}
 }
-
-/* ---------- utilitaires ---------- */
 function md(t) {
   let h = esc(t);
   h = h.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, l, c) => `<pre><code>${c.replace(/\n$/, '')}</code></pre>`);
@@ -189,12 +265,12 @@ const loaded = {};
 const loadScript = src => loaded[src] || (loaded[src] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => { delete loaded[src]; rej(new Error(src)); }; document.head.append(s); }));
 const fmtSize = b => b > 1e9 ? (b / 1e9).toFixed(1) + ' Go' : b > 1e6 ? Math.round(b / 1e6) + ' Mo' : Math.round(b / 1e3) + ' ko';
 function pick(accept, multiple, cb) { const i = document.createElement('input'); i.type = 'file'; i.accept = accept; i.multiple = multiple; i.onchange = () => i.files.length && cb([...i.files]); i.click(); }
-
-/* ---------- import ---------- */
+const plural = (n, a, b) => `${n} ${n > 1 ? b : a}`;
+const today = () => new Date().toLocaleDateString('fr-CH', { weekday: 'long', day: 'numeric', month: 'long' });
 function matchName(name, hint) {
   const n = norm(name), l = loose(name), found = [];
   for (const s of subjects().filter(s => s.folders && (!hint || s.id === hint))) {
-    const m = allFiles(s);
+    const m = localFiles(s);
     if (m.has(n)) { found.push(fkey(s.id, m.get(n))); continue; }
     for (const [, real] of m) if (loose(real) === l) { found.push(fkey(s.id, real)); break; }
   }
@@ -207,13 +283,13 @@ function subjFromPath(path) {
 }
 async function storePdf(key, name, blob) { await DB.put(key, { name, size: blob.size, blob }); HAVE.add(key); }
 async function importFiles(files, hint, onlyKey) {
-  let ok = 0, skip = [], packs = [];
+  let ok = 0; const skip = [], packs = [];
   toast('Import en cours…', 0);
   try {
     for (const f of files) {
       const low = f.name.toLowerCase();
       if (onlyKey) { await storePdf(onlyKey, f.name, f); ok++; continue; }
-      if (low.endsWith('.json')) { const r = await importPack(f); if (r) packs.push(r); else skip.push(f.name); continue; }
+      if (low.endsWith('.json')) { const r = await importPack(f); r ? packs.push(r) : skip.push(f.name); continue; }
       if (low.endsWith('.zip')) {
         await loadScript('vendor/jszip.min.js');
         const zip = await JSZip.loadAsync(f), entries = [];
@@ -222,9 +298,10 @@ async function importFiles(files, hint, onlyKey) {
         let i = 0;
         for (const [path, e] of entries) {
           i++; toast(`Import ${f.name} : ${i}/${entries.length}`, 0);
-          const base = path.split('/').pop(), dir = path.split('/').slice(0, -1).join('/'), key = matchName(base, (dir && subjFromPath(dir)) || zhint);
+          const base = path.split('/').pop(), dir = path.split('/').slice(0, -1).join('/');
+          const key = matchName(base, (dir && subjFromPath(dir)) || zhint);
           if (!key) { skip.push(base); continue; }
-          await storePdf(key, base, await e.async('blob').then(b => new Blob([b], { type: 'application/pdf' })));
+          await storePdf(key, base, new Blob([await e.async('blob')], { type: 'application/pdf' }));
           ok++;
         }
         continue;
@@ -235,10 +312,10 @@ async function importFiles(files, hint, onlyKey) {
   } catch (err) { console.error(err); toast('Import interrompu : ' + (err?.message || 'erreur'), 5000); render(); return; }
   try { await navigator.storage?.persist?.(); } catch {}
   const parts = [];
-  if (ok) parts.push(`${ok} PDF importé${ok > 1 ? 's' : ''}`);
+  if (ok) parts.push(plural(ok, 'PDF importé', 'PDF importés'));
   if (packs.length) parts.push(`contenu ${packs.join(', ')} importé`);
-  if (skip.length) parts.push(`${skip.length} fichier${skip.length > 1 ? 's' : ''} non reconnu${skip.length > 1 ? 's' : ''}`);
-  toast(parts.join(' · ') || 'Aucun fichier reconnu', 4500);
+  if (skip.length) parts.push(plural(skip.length, 'fichier non reconnu', 'fichiers non reconnus'));
+  toast(parts.join(', ') || 'Aucun fichier reconnu', 4500);
   if (skip.length) console.info('Non reconnus :', skip);
   render();
 }
@@ -250,102 +327,109 @@ async function importPack(file) {
     return j.title || j.pack;
   } catch { return null; }
 }
-
-/* ---------- vues ---------- */
 function route() { const h = location.hash.replace(/^#\/?/, ''); const [r, ...a] = h.split('/').map(x => { try { return decodeURIComponent(x); } catch { return x; } }); return { r: r || '', a }; }
+function topbar(back, label) {
+  $('#topbar').innerHTML = (back ? `<a class="crumb" href="${esc(back)}">${I.back}${esc(label)}</a>` : `<a class="brand" href="#/">Révisions</a>`)
+    + `<span class="sp"></span><a class="iconbtn" href="#/i" aria-label="Fichiers et réglages">${I.box}</a>`;
+}
 function render() {
   cleanupViewer();
   const { r, a } = route();
   if (r !== 'v') UI.lastHash = location.hash || '#/';
   const v = $('#view');
-  if (!STRUCT) { v.innerHTML = '<p class="sub">Chargement…</p>'; return; }
+  if (!STRUCT) { topbar(); v.innerHTML = '<p class="muted" style="margin-top:20px">Chargement…</p>'; return; }
+  const s = subjOf(a[0]);
+  document.documentElement.style.setProperty('--c', s?.color || '#ffd43b');
   let html;
-  if (r === 's') html = viewSubject(a[0], a[1]);
-  else if (r === 'c') html = viewCourse(a[0], a[1], a[2]);
-  else if (r === 'q') html = viewReview(a[0]);
-  else if (r === 'v') html = viewViewer(a[0], a[1]);
+  if (r === 's' && s?.folders) html = viewSubject(s, a[1]);
+  else if (r === 'c' && s?.folders && itemOf(s, a[1])) html = viewCourse(s, itemOf(s, a[1]), a[2]);
+  else if (r === 'q' && s?.folders) html = viewReview(s);
+  else if (r === 'v' && s) html = viewViewer(s, a[1]);
   else if (r === 'i') html = viewImport();
   else html = viewHome();
   v.innerHTML = html;
-  if (r === 'v') openViewer(a[0], a[1]);
+  if (r === 'v' && s) openViewer(s, a[1]);
   if (r === 'i') fillStorage();
 }
 function viewHome() {
-  const tiles = subjects().map(s => {
-    if (s.link) return `<a class="tile" href="${esc(s.link)}" target="_blank" rel="noopener" style="--c:${esc(s.color)}"><div class="top"><h2>${esc(s.title)}</h2><p>Tes cartes sont dans Flashly ↗</p></div><div class="bot">Ouvrir l’app Flashly</div></a>`;
-    const cs = counts(cardsOfSubject(s)), files = allFiles(s), got = [...files.values()].filter(n => has(s.id, n)).length, nc = courseItems(s).length;
-    return `<a class="tile" href="#/s/${s.id}/cours" style="--c:${esc(s.color)}"><div class="top"><h2>${esc(s.title)}</h2><p>${nc} ${s.id === 'physique' ? 'thèmes' : 'cours'} · ${cs.total} cartes${cs.due ? ` · ${cs.due} à réviser` : ''}</p></div>
-      <div class="bot"><div class="bar"><i style="width:${cs.pct}%"></i></div><span>${cs.pct} % des cartes sues · ${got}/${files.size} PDF sur l’appareil${s.private && !PACKS[s.pack] ? ' · contenu à importer' : ''}</span></div></a>`;
+  topbar();
+  document.documentElement.style.setProperty('--c', '#ffd43b');
+  const all = subjects().filter(s => s.folders), due = all.reduce((n, s) => n + counts(cardsOfSubject(s)).due, 0);
+  const missing = all.reduce((n, s) => n + [...localFiles(s).values()].filter(x => !HAVE.has(fkey(s.id, x))).length, 0);
+  const divs = subjects().map(s => {
+    if (s.link) return `<a class="div ext" href="${esc(s.link)}" target="_blank" rel="noopener" style="--c:${esc(s.color)}"><span class="name">${esc(s.title)}</span><div class="facts"><span>Tes cartes de criminologie sont dans Flashly</span><span style="display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:700">Ouvrir Flashly ${I.ext.replace('<svg', '<svg width="16" height="16"')}</span></div></a>`;
+    const c = counts(cardsOfSubject(s)), n = courseItems(s).length;
+    return `<a class="div" href="#/s/${s.id}/cours" style="--c:${esc(s.color)}">
+      <span class="namewrap name"><span class="track"></span><span class="bar" style="width:calc(${Math.max(c.pct, 2)}% + .08em)"></span><span class="ink">${esc(s.title)}</span></span>
+      <div class="facts"><span><b>${n}</b>${s.id === 'physique' ? 'thèmes' : 'cours'}</span>${s.private && !PACKS[s.pack] ? '<span>résumés et cartes à importer</span>' : `<span><b>${c.total}</b>cartes</span><span><b>${c.pct} %</b>sues</span>${c.due ? `<span class="due">${c.due} à revoir</span>` : ''}`}</div></a>`;
   }).join('');
-  const missing = subjects().filter(s => s.folders).reduce((n, s) => n + [...allFiles(s).values()].filter(x => !has(s.id, x)).length, 0);
-  return `<p class="sub">Tes cours par matière : résumés, cartes, exercices, séries et PDF.</p>
-    ${missing ? `<div class="note"><span>Ajoute tes PDF de cours (ils restent sur ce téléphone).</span><a class="btn hi sm" href="#/i">Importer</a></div>` : ''}
-    <div class="tiles">${tiles}</div>`;
+  return `<section class="today"><div class="d">${esc(today())}</div><h1>${due ? `${due} cartes<br>à revoir` : 'Tout est à jour'}</h1>
+      <p>Choisis une matière : résumé complet, cartes, exercices et PDF de chaque cours.</p></section>
+    ${missing ? `<div class="tip"><p>Ajoute les PDF de tes cours : ils restent sur ce téléphone.</p><a class="btn hi sm" href="#/i">Ajouter les PDF</a></div>` : ''}
+    <div class="divs">${divs}</div>`;
 }
-function head(s, back, backLabel) { return `<a class="back" href="${back}">${BACK}${esc(backLabel)}</a>`; }
-function viewSubject(sid, fid) {
-  const s = subjOf(sid); if (!s?.folders) return viewHome();
-  const f = folderOf(s, fid) || s.folders[0];
-  const cs = counts(cardsOfSubject(s));
+function fileBtn(s, x, label, cls = '') {
+  if (!x) return '';
+  return has(s, x) ? `<a class="file ${cls}" href="#/v/${s.id}/${enc(x.name)}">${I.doc}${esc(label || x.label)}</a>`
+    : `<button class="file no ${cls}" data-act="importOne" data-s="${s.id}" data-n="${esc(x.name)}" title="${esc(x.name)}">${I.plus}${esc(label || x.label)}</button>`;
+}
+function meter(c) { return `<div class="meter"><div class="m"><i style="width:${c.pct}%"></i></div><span>${c.known} / ${c.total} cartes sues</span></div>`; }
+function viewSubject(s, fid) {
+  topbar('#/', 'Accueil');
+  const f = folderOf(s, fid) || s.folders[0], c = counts(cardsOfSubject(s));
   const tabs = s.folders.map(x => `<a href="#/s/${s.id}/${x.id}" aria-current="${x.id === f.id ? 'page' : 'false'}">${esc(x.title)}</a>`).join('');
-  let body = '';
-  if (f.id === 'cours') body = f.items.map(it => {
-    const c = counts(cardsOf(s, it)), main = (it.files || [])[0];
-    return `<a class="row" href="#/c/${s.id}/${it.id}/resume"><span><span class="t1">${esc(it.title)}</span><span class="t2" style="display:block">${c.total} cartes · ${c.pct} % sues${c.due ? ` · ${c.due} à réviser` : ''}${main ? ` · PDF ${has(s.id, main.name) ? '✓' : 'à importer'}` : ''}</span></span><b class="chev">›</b></a>`;
-  }).join('');
-  else body = f.items.map(it => `<div class="row" style="grid-template-columns:1fr"><span><span class="t1">${esc(it.title)}</span>${it.theme ? `<span class="t2" style="display:block">${esc(it.theme)}</span>` : ''}<span class="files">${(it.files || []).map(x => fileChip(s, x)).join('')}</span></span></div>`).join('');
-  return `${head(s, '#/', 'Accueil')}
-    <div class="ph" style="--c:${esc(s.color)}"><h2>${esc(s.title)}</h2><p>${cs.total} cartes · ${cs.pct} % sues</p><div class="bar" style="margin-top:10px;background:#ffffff70"><i style="width:${cs.pct}%;background:#13203a"></i></div></div>
-    ${s.private && !PACKS[s.pack] ? `<div class="note"><span>Résumés et cartes de ${esc(s.title)} : importe le fichier <b>${esc(s.pack)}.json</b> reçu dans Claude.</span><button class="btn hi sm" data-act="importPack">Importer</button></div>` : ''}
-    ${s.private && PACKS[s.pack] && (PACKS[s.pack].version || 1) < 2 ? `<div class="note"><span>Une version plus complète du contenu existe : importe le nouveau <b>${esc(s.pack)}.json</b>.</span><button class="btn hi sm" data-act="importPack">Importer</button></div>` : ''}
-    <div class="actions"><a class="btn hi" href="#/q/${s.id}"${cs.total ? '' : ' disabled'}>Réviser les cartes${cs.due ? ` (${Math.min(cs.due, 30)})` : ''}</a><button class="btn soft" data-act="importSubj" data-s="${s.id}">Importer des PDF</button></div>
-    <nav class="seg">${tabs}</nav>
-    <div class="list">${body}</div>`;
+  let body;
+  if (f.id === 'cours') body = `<div class="rows">${f.items.map((it, i) => {
+    const k = counts(cardsOf(s, it)), num = numOf(it.title) || String(i + 1);
+    return `<a class="row" href="#/c/${s.id}/${it.id}/resume"><span class="no"><span>${esc(num)}</span></span><span><span class="t1">${esc(titleOf(it.title))}</span>
+      <span class="t2"><span>${k.total} cartes</span>${k.due ? `<span>${k.due} à revoir</span>` : ''}</span><span class="pg"><i style="width:${k.pct}%"></i></span></span><span class="chev">›</span></a>`;
+  }).join('')}</div>`;
+  else body = f.items.map(it => `<div class="item"><div class="t1">${esc(it.title)}</div>${it.theme ? `<div class="t2">${esc(it.theme)}</div>` : ''}<div class="files">${(it.files || []).map(x => fileBtn(s, x)).join('')}</div></div>`).join('');
+  return `<section class="head"><div class="k"><i></i>${esc(PACKS[s.pack]?.title || s.title)}</div><h1>${esc(s.title)}</h1>${meter(c)}
+      <div class="acts"><a class="btn hi" href="#/q/${s.id}"${c.total ? '' : ' disabled'}>${I.cards}Réviser les cartes${c.due ? ` (${Math.min(c.due, 30)})` : ''}</a>${s.all ? fileBtn(s, s.all, 'Tous les résumés en PDF', 'big') : ''}</div></section>
+    ${s.private && !PACKS[s.pack] ? `<div class="tip"><p>Pour voir les résumés et les cartes de ${esc(s.title)}, importe le fichier <b>${esc(s.pack)}.json</b> reçu dans Claude.</p><button class="btn hi sm" data-act="importPack">Importer</button></div>` : ''}
+    ${s.private && PACKS[s.pack] && (PACKS[s.pack].version || 1) < 3 ? `<div class="tip"><p>Une version avec les résumés complets existe : importe le nouveau <b>${esc(s.pack)}.json</b>.</p><button class="btn hi sm" data-act="importPack">Importer</button></div>` : ''}
+    <nav class="tabs">${tabs}</nav><div class="panel">${body}</div>
+    <div class="acts" style="margin-top:14px"><button class="btn line sm" data-act="importSubj" data-s="${s.id}">${I.plus}Ajouter des PDF de ${esc(s.title)}</button></div>`;
 }
-function fileChip(s, x) {
-  const ok = has(s.id, x.name);
-  return ok ? `<a class="chip" href="#/v/${s.id}/${enc(x.name)}">${DOC}${esc(x.label)}</a>`
-    : `<button class="chip no" data-act="importOne" data-s="${s.id}" data-n="${esc(x.name)}" title="${esc(x.name)}">${DOC}${esc(x.label)} · importer</button>`;
-}
-function viewCourse(sid, iid, tab) {
-  const s = subjOf(sid), it = itemOf(s, iid); if (!it) return viewHome();
+function viewCourse(s, it, tab) {
+  topbar(`#/s/${s.id}/cours`, s.title);
   const ch = chapOf(s, it), cards = cardsOf(s, it), c = counts(cards);
   tab = tab || 'resume';
-  const nx = (ch?.exercises || []).length;
-  const tabs = [['resume', 'Résumé'], ['cartes', `Cartes (${cards.length})`], ['exos', `Exercices (${nx})`], ['pdf', 'PDF']]
+  const nx = (ch?.exercises || []).length, num = numOf(it.title);
+  const tabs = [['resume', 'Résumé'], ['cartes', `Cartes ${cards.length}`], ['exos', `Exercices ${nx}`], ['docs', 'PDF']]
     .map(([k, l]) => `<a href="#/c/${s.id}/${it.id}/${k}" aria-current="${k === tab ? 'page' : 'false'}">${l}</a>`).join('');
-  const main = (it.files || [])[0];
-  let body = '';
-  const noPack = !PACKS[s.pack] ? `<div class="note"><span>${s.private ? `Importe le fichier <b>${esc(s.pack)}.json</b> pour voir le résumé et les cartes.` : 'Contenu en cours de chargement… (connexion nécessaire la première fois)'}</span>${s.private ? '<button class="btn hi sm" data-act="importPack">Importer</button>' : ''}</div>` : '';
-  if (tab === 'resume') body = noPack || (ch?.summary?.length ? `<div class="sum md"><ul>${ch.summary.map(t => `<li>${md(t)}</li>`).join('')}</ul></div>` : '<p class="muted">Pas de résumé pour ce cours.</p>');
+  const noPack = !PACKS[s.pack] ? `<div class="tip" style="box-shadow:none;background:var(--sheet2)"><p>${s.private ? `Importe le fichier <b>${esc(s.pack)}.json</b> pour afficher le résumé, les cartes et les exercices.` : 'Contenu en cours de chargement (connexion nécessaire la première fois).'}</p>${s.private ? '<button class="btn hi sm" data-act="importPack">Importer</button>' : ''}</div>` : '';
+  let body;
+  if (tab === 'resume') body = noPack || `<div class="docbar"><span>Résumé complet du cours</span>${fileBtn(s, it.doc, 'Ouvrir en PDF')}</div>
+      <article class="doc">${ch?.doc || (ch?.summary || []).map(t => `<p>${md(t)}</p>`).join('')}</article>`;
   else if (tab === 'cartes') body = (noPack && !cards.length ? noPack : '') + cardsTab(s, it, cards, c);
   else if (tab === 'exos') body = noPack || exosHtml(s, it, ch);
-  else body = pdfTab(s, it);
-  return `${head(s, `#/s/${s.id}/cours`, s.title)}
-    <div class="ph" style="--c:${esc(s.color)}"><h2>${esc(it.title)}</h2>${ch?.intro ? `<p>${esc(ch.intro)}</p>` : ''}
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">${main ? (has(s.id, main.name) ? `<a class="chip" style="background:#ffffffb0;border-color:transparent;color:#13203a" href="#/v/${s.id}/${enc(main.name)}">${DOC}${esc(main.label === 'Cours' ? 'PDF du cours' : main.label)}</a>` : `<button class="chip" style="background:#ffffff80;border-color:transparent;color:#13203a" data-act="importOne" data-s="${s.id}" data-n="${esc(main.name)}">${DOC}Ajouter le PDF</button>`) : ''}
-      <span class="chip" style="background:#ffffff80;border-color:transparent;color:#13203a">${c.pct} % des cartes sues</span></div></div>
-    <nav class="seg">${tabs}</nav>${body}`;
+  else body = docsTab(s, it);
+  const main = (it.files || [])[0], t = titleOf(it.title);
+  return `<section class="head"><div class="k"><i></i>${esc(s.title)}${num ? `, ${s.id === 'physique' ? 'thème' : 'cours'} ${esc(num)}` : ''}</div>
+      <h1 class="${t.length > 24 ? 'long' : ''}">${esc(t)}</h1>${ch?.intro ? `<p>${esc(ch.intro)}</p>` : ''}${meter(c)}
+      <div class="acts">${it.doc ? fileBtn(s, it.doc, 'Résumé en PDF', 'big') : ''}${main ? fileBtn(s, main, main.label === 'Cours' ? 'PDF du cours' : main.label, 'big') : ''}</div></section>
+    <nav class="tabs">${tabs}</nav><div class="panel pad">${body}</div>`;
 }
-function pdfTab(s, it) {
-  const sec = (title, files) => files.length ? `<div class="sec"><h3>${esc(title)}</h3><div class="files">${files.map(x => fileChip(s, x)).join('')}</div></div>` : '';
+function docsTab(s, it) {
+  const sec = (title, files) => files.length ? `<div class="sec" style="margin-top:6px"><h3>${esc(title)}</h3><div class="files">${files.map(x => fileBtn(s, x)).join('')}</div></div>` : '';
   const ser = (it.series || []).map(id => folderOf(s, 'series')?.items.find(x => x.id === id)).filter(Boolean);
-  return sec('Cours', it.files || []) + sec('Mon résumé', it.mine || [])
-    + (ser.length ? `<div class="sec"><h3>Séries liées</h3><div class="list">${ser.map(x => `<div class="row" style="grid-template-columns:1fr"><span><span class="t1">${esc(x.title)}</span><span class="t2" style="display:block">${esc(x.theme)}</span><span class="files">${x.files.map(f => fileChip(s, f)).join('')}</span></span></div>`).join('')}</div></div>` : '')
-    + `<p class="small muted" style="margin-top:18px">Les PDF sont lus depuis ce téléphone : ils ne sont jamais mis en ligne.</p>`;
+  return sec('Résumé complet', it.doc ? [it.doc] : []) + sec('Cours', it.files || []) + sec('Mon résumé', it.mine || [])
+    + (ser.length ? `<div class="sec"><h3>Séries liées</h3>${ser.map(x => `<div class="item" style="padding-left:0;padding-right:0"><div class="t1">${esc(x.title)}</div><div class="t2">${esc(x.theme)}</div><div class="files">${x.files.map(f => fileBtn(s, f)).join('')}</div></div>`).join('')}</div>` : '')
+    + `<p class="small muted" style="margin:18px 0 0">Les PDF de tes cours sont lus depuis ce téléphone et ne sont jamais mis en ligne.</p>`;
 }
+function statsHtml(c) { return `<div class="stats"><div class="stat"><b>${c.nw}</b><span>nouvelles</span></div><div class="stat ag"><b>${c.again}</b><span>à revoir</span></div><div class="stat kn"><b>${c.known}</b><span>sues</span></div></div>`; }
 function cardsTab(s, it, cards, c) {
-  const key = `c:${s.id}:${it.id}`;
+  const key = `c:${s.id}:${it.id}`, own = P.own[`${s.id}:${it.id}`] || [];
   const deck = UI.deck && UI.deck.key === key ? deckHtml(cards, s) : '';
-  const own = P.own[`${s.id}:${it.id}`] || [];
-  return `${deck || `<div class="stats"><div><b>${c.nw}</b><span>Nouvelles</span></div><div><b>${c.again}</b><span>À revoir</span></div><div><b>${c.known}</b><span>Sues</span></div></div>
-    <div class="actions"><button class="btn hi" data-act="study" data-k="${key}" data-m="due"${c.due ? '' : ' disabled'}>Réviser${c.due ? ` (${Math.min(c.due, 30)})` : ' : rien à revoir'}</button><button class="btn soft" data-act="study" data-k="${key}" data-m="all"${cards.length ? '' : ' disabled'}>Toutes les cartes</button></div>`}
+  return `${deck || `${statsHtml(c)}<div class="acts"><button class="btn hi" data-act="study" data-k="${key}" data-m="due"${c.due ? '' : ' disabled'}>${I.cards}${c.due ? `Réviser ${Math.min(c.due, 30)} cartes` : 'Rien à revoir'}</button><button class="btn soft" data-act="study" data-k="${key}" data-m="all"${cards.length ? '' : ' disabled'}>Toutes, au hasard</button></div>`}
     <div class="sec"><h3>Mes cartes <small>${own.length}</small></h3>
-      ${UI.adding ? `<div class="qa"><textarea class="in" id="nq" placeholder="Question" aria-label="Question"></textarea><textarea class="in" id="na" placeholder="Réponse (mots clés)" aria-label="Réponse" style="margin-top:8px"></textarea><div class="actions" style="margin-bottom:0"><button class="btn sm soft" data-act="addCancel">Annuler</button><button class="btn sm hi" data-act="addSave" data-s="${s.id}" data-i="${it.id}">Ajouter</button></div></div>` : `<button class="btn soft sm" data-act="addOpen">+ Ajouter une carte</button>`}
+      ${UI.adding ? `<div><textarea class="in" id="nq" placeholder="Question" aria-label="Question"></textarea><textarea class="in" id="na" placeholder="Réponse en mots clés" aria-label="Réponse" style="margin-top:8px"></textarea><div class="acts"><button class="btn sm line" data-act="addCancel">Annuler</button><button class="btn sm hi" data-act="addSave" data-s="${s.id}" data-i="${it.id}">Ajouter la carte</button></div></div>` : `<button class="btn line sm" data-act="addOpen">${I.plus}Ajouter une carte</button>`}
       ${own.map(o => `<div class="qa"><button class="del" data-act="delOwn" data-s="${s.id}" data-i="${it.id}" data-id="${o.id}">Supprimer</button><div class="q1 md">${md(o.q)}</div><div class="a1 md">${md(o.a)}</div></div>`).join('')}
     </div>
-    <div class="sec"><h3>Toutes les cartes <small>${cards.length}</small></h3>
-      ${UI.showAll ? cards.map(x => `<div class="qa"><div class="q1 md">${md(x.q)}</div><div class="a1 md">${md(x.a)}</div></div>`).join('') + '<button class="btn soft sm" data-act="showAll">Masquer la liste</button>' : '<button class="btn soft sm" data-act="showAll">Afficher la liste</button>'}
+    <div class="sec"><h3>Liste des cartes <small>${cards.length}</small></h3>
+      ${UI.showAll ? cards.map(x => `<div class="qa"><div class="q1 md">${md(x.q)}</div><div class="a1 md">${md(x.a)}</div></div>`).join('') + '<button class="btn line sm" data-act="showAll" style="margin-top:10px">Masquer la liste</button>' : '<button class="btn line sm" data-act="showAll">Afficher toutes les cartes</button>'}
     </div>`;
 }
 function startDeck(key, list, mode) {
@@ -356,82 +440,89 @@ function startDeck(key, list, mode) {
 }
 function deckHtml(list, s) {
   const d = UI.deck, by = Object.fromEntries(list.map(c => [c.id, c]));
-  if (d.i >= d.ids.length) return `<div class="fc" style="--c:${esc(s.color)}"><div class="lab">Série terminée</div><div class="q">${d.ok} sue${d.ok > 1 ? 's' : ''} · ${d.ko} à revoir</div><div class="hint">Les cartes « à revoir » reviennent en premier la prochaine fois.</div></div>
-    <div class="fcb"><button class="btn soft" data-act="deckEnd">Terminer</button><button class="btn hi" data-act="deckAgain">Nouvelle série</button></div>`;
+  if (d.i >= d.ids.length) return `<div class="endcard"><span class="muted">Série terminée</span><b>${d.ok} sues</b><span class="muted">${d.ko ? `${plural(d.ko, 'carte à revoir', 'cartes à revoir')} : elles reviendront en premier.` : 'Aucune erreur, bravo.'}</span></div>
+    <div class="fcb"><button class="btn line" data-act="deckEnd">Terminer</button><button class="btn hi" data-act="deckAgain">Nouvelle série</button></div>`;
   const c = by[d.ids[d.i]]; if (!c) { d.i++; return deckHtml(list, s); }
-  return `<div class="deck"><div class="dk-top"><span>${d.i + 1} / ${d.ids.length}${list.length && d.key.startsWith('q:') ? ' · ' + esc(c.chap) : ''}</span><button class="btn sm soft" data-act="deckEnd">Arrêter</button></div>
-    <div class="bar" style="--c:${esc(s.color)};margin-bottom:10px"><i style="width:${Math.round(d.i / d.ids.length * 100)}%"></i></div>
-    <button class="fc md" style="--c:${esc(s.color)}" data-act="flip"><span class="lab">${d.flip ? 'Réponse' : 'Question'}${c.own ? ' · ma carte' : ''}</span><span class="q">${md(c.q)}</span>${d.flip ? `<span class="a">${md(c.a)}</span>` : '<span class="hint">Touche la carte pour voir la réponse</span>'}</button>
-    ${d.flip ? `<div class="fcb"><button class="btn ko" data-act="ans" data-v="0">À revoir</button><button class="btn ok" data-act="ans" data-v="1">Je savais</button></div>` : ''}
-    <div class="kbd">Clavier : espace = retourner · 1 = à revoir · 2 = je savais</div></div>`;
+  const n = d.ids.length, dots = n <= 40 ? `<span class="dots">${d.ids.map((_, i) => `<i class="${i < d.i ? 'd' : i === d.i ? 'now' : ''}"></i>`).join('')}</span>` : '<span></span>';
+  const lab = `${d.i + 1} / ${n}${d.key.startsWith('q:') ? ', ' + esc(titleOf(c.chap)) : ''}`;
+  return `<div class="deck-top">${dots}<button class="btn sm line" data-act="deckEnd">Arrêter</button></div>
+    <button class="scene" data-act="flip" aria-label="Retourner la carte" style="width:100%;display:block">
+      <div class="card3d ${d.flip ? 'flip' : ''}">
+        <div class="face md"><div class="lab"><span>${lab}</span><span>${c.own ? 'ma carte' : 'question'}</span></div><div class="q">${md(c.q)}</div><div class="hint">Touche la carte pour voir la réponse</div></div>
+        <div class="face back md"><div class="lab"><span>${lab}</span><span>réponse</span></div><div class="qs">${md(c.q)}</div><div class="a">${md(c.a)}</div></div>
+      </div></button>
+    <div class="fcb" style="visibility:${d.flip ? 'visible' : 'hidden'}"><button class="btn no" data-act="ans" data-v="0">À revoir</button><button class="btn yes" data-act="ans" data-v="1">Je savais</button></div>
+    <div class="kbd">Clavier : espace pour retourner, 1 = à revoir, 2 = je savais</div>`;
 }
-function viewReview(sid) {
-  const s = subjOf(sid); if (!s?.folders) return viewHome();
+function viewReview(s) {
+  topbar(`#/s/${s.id}/cours`, s.title);
   const list = cardsOfSubject(s), c = counts(list), key = `q:${s.id}`;
-  return `${head(s, `#/s/${s.id}/cours`, s.title)}
-    <div class="ph" style="--c:${esc(s.color)}"><h2>Réviser ${esc(s.title)}</h2><p>Cartes de tous les cours mélangées, 30 au maximum par série.</p></div>
-    ${UI.deck && UI.deck.key === key ? deckHtml(list, s) : `<div class="stats"><div><b>${c.nw}</b><span>Nouvelles</span></div><div><b>${c.again}</b><span>À revoir</span></div><div><b>${c.known}</b><span>Sues</span></div></div>
-    <div class="actions"><button class="btn hi" data-act="study" data-k="${key}" data-m="due"${c.due ? '' : ' disabled'}>Réviser${c.due ? ` (${Math.min(c.due, 30)})` : ''}</button><button class="btn soft" data-act="study" data-k="${key}" data-m="all"${list.length ? '' : ' disabled'}>Au hasard parmi toutes</button></div>
-    <div class="sec"><h3>Par cours</h3><div class="list">${courseItems(s).map(it => { const k = counts(cardsOf(s, it)); return `<a class="row" href="#/c/${s.id}/${it.id}/cartes"><span><span class="t1">${esc(it.title)}</span><span class="t2" style="display:block">${k.known}/${k.total} sues${k.due ? ` · ${k.due} à réviser` : ''}</span></span><b class="chev">›</b></a>`; }).join('')}</div></div>`}`;
+  return `<section class="head"><div class="k"><i></i>Révision mélangée</div><h1>${esc(s.title)}</h1><p>Les cartes de tous les cours, 30 au maximum par série. Celles que tu rates reviennent plus souvent.</p></section>
+    <div class="panel pad" style="border-radius:18px">${UI.deck && UI.deck.key === key ? deckHtml(list, s) : `${statsHtml(c)}
+    <div class="acts"><button class="btn hi" data-act="study" data-k="${key}" data-m="due"${c.due ? '' : ' disabled'}>${I.cards}${c.due ? `Réviser ${Math.min(c.due, 30)} cartes` : 'Rien à revoir'}</button><button class="btn soft" data-act="study" data-k="${key}" data-m="all"${list.length ? '' : ' disabled'}>Au hasard parmi toutes</button></div>
+    <div class="sec"><h3>Par cours</h3><div class="rows" style="margin:0 -18px">${courseItems(s).map((it, i) => { const k = counts(cardsOf(s, it)); return `<a class="row" href="#/c/${s.id}/${it.id}/cartes"><span class="no"><span>${esc(numOf(it.title) || i + 1)}</span></span><span><span class="t1">${esc(titleOf(it.title))}</span><span class="t2"><span>${k.known} / ${k.total} sues</span>${k.due ? `<span>${k.due} à revoir</span>` : ''}</span><span class="pg"><i style="width:${k.pct}%"></i></span></span><span class="chev">›</span></a>`; }).join('')}</div></div>`}</div>`;
 }
 function exosHtml(s, it, ch) {
   const xs = ch?.exercises || [];
   if (!xs.length) return '<p class="muted">Pas d’exercice pour ce cours : utilise les séries (onglet PDF).</p>';
   return xs.map((x, i) => { const id = `${s.pack}:${it.chapter}:x${i}`, m = P.x[id]; return `
-    <div class="exo md"><h4><span>${esc(x.title)}</span>${m ? `<small class="${m === 'ok' ? 'ok-t' : 'ko-t'}">${m === 'ok' ? 'Réussi' : 'À refaire'}</small>` : ''}</h4>
+    <div class="exo md"><h4><span>${esc(x.title)}</span>${m ? `<small class="${m === 'ok' ? 'ok-t' : 'ko-t'}">${m === 'ok' ? 'réussi' : 'à refaire'}</small>` : ''}</h4>
       <div>${md(x.q)}</div>
-      ${x.hint ? `<details><summary>Indice</summary><div style="padding-bottom:10px">${md(x.hint)}</div></details>` : ''}
-      <details><summary>Correction</summary><div style="padding-bottom:10px">${md(x.solution)}</div></details>
-      <div class="fcb"><button class="btn sm ko" data-act="exMark" data-x="${esc(id)}" data-v="ko">À refaire</button><button class="btn sm ok" data-act="exMark" data-x="${esc(id)}" data-v="ok">Réussi</button></div>
+      ${x.hint ? `<details><summary>Indice</summary><div style="padding-bottom:12px">${md(x.hint)}</div></details>` : ''}
+      <details><summary>Correction</summary><div style="padding-bottom:12px">${md(x.solution)}</div></details>
+      <div class="fcb"><button class="btn sm no" data-act="exMark" data-x="${esc(id)}" data-v="ko">À refaire</button><button class="btn sm yes" data-act="exMark" data-x="${esc(id)}" data-v="ok">Réussi</button></div>
     </div>`; }).join('');
 }
 function viewImport() {
-  const rows = subjects().filter(s => s.folders).map(s => { const f = allFiles(s), got = [...f.values()].filter(n => has(s.id, n)).length;
-    return `<div class="row" style="grid-template-columns:1fr auto"><span><span class="t1">${esc(s.title)}</span><span class="t2" style="display:block">${got}/${f.size} PDF${s.private ? ` · contenu ${PACKS[s.pack] ? 'importé' : 'à importer'}` : ''}</span></span><button class="btn sm hi" data-act="importSubj" data-s="${s.id}">Importer</button></div>`; }).join('');
-  return `${head(null, '#/', 'Accueil')}<h2 style="font-size:28px;margin:6px 0 6px">Fichiers et réglages</h2>
-    <p class="sub">Tes PDF et le contenu de Méthodologie restent <b>uniquement sur ce téléphone</b> : rien n’est mis en ligne.</p>
-    <div class="sec"><h3>Ajouter tes PDF</h3>
-      <ol class="small" style="padding-left:20px;margin:0 0 12px">
-        <li>Dans l’app Fichiers, touche <b>Algorithme.zip</b> (puis Méthodologie.zip, Physique.zip) pour le décompresser.</li>
-        <li>Ici, touche <b>Importer</b> à côté de la matière, ouvre le dossier décompressé et sélectionne tous les PDF (Sélectionner → Tout sélectionner), sous-dossiers compris.</li>
-        <li>L’app range chaque PDF dans le bon cours grâce à son nom.</li>
-      </ol>
-      <div class="list">${rows}</div>
-      <p class="small muted">Tu peux aussi importer directement un .zip, mais un gros zip peut être lent sur téléphone.</p>
+  topbar('#/', 'Accueil');
+  document.documentElement.style.setProperty('--c', '#ffd43b');
+  const rows = subjects().filter(s => s.folders).map(s => { const f = localFiles(s), got = [...f.values()].filter(n => HAVE.has(fkey(s.id, n))).length;
+    return `<div class="item" style="display:flex;align-items:center;justify-content:space-between;gap:12px;--c:${esc(s.color)}"><span><span class="t1"><span class="hl">${esc(s.title)}</span></span><span class="t2" style="display:block">${got} / ${f.size} PDF sur ce téléphone${s.private ? `, contenu ${PACKS[s.pack] ? 'importé' : 'à importer'}` : ''}</span></span><button class="btn sm hi" data-act="importSubj" data-s="${s.id}">Importer</button></div>`; }).join('');
+  return `<section class="head"><div class="k"><i></i>Fichiers et réglages</div><h1>Tes fichiers</h1><p>Tes PDF de cours et le contenu de Méthodologie restent uniquement sur ce téléphone : rien n’est mis en ligne.</p></section>
+    <div class="panel pad" style="border-radius:18px">
+      <h3 style="font-weight:800;font-stretch:80%;font-size:21px;margin-bottom:8px">Ajouter tes PDF</h3>
+      <ol class="steps"><li>Dans l’app Fichiers, touche chaque zip (Algorithme, Méthodologie, Physique) pour le décompresser.</li><li>Ici, touche <b>Importer</b> à côté de la matière, ouvre le dossier décompressé et sélectionne tous les PDF, sous-dossiers compris.</li><li>Chaque PDF se range dans le bon cours grâce à son nom.</li></ol>
+      <div style="margin:0 -18px">${rows}</div>
+      <p class="small muted">Les résumés complets de Méthodologie sont dans le fichier <b>Methodologie-resumes.zip</b> : importe-le tel quel avec le bouton de Méthodologie.</p>
     </div>
-    <div class="sec"><h3>Contenu de Méthodologie</h3><p class="small">Le résumé et les cartes de Méthodologie ne sont pas en ligne (le cours interdit de publier son contenu). Importe le fichier <b>methodo.json</b> reçu dans Claude.</p><button class="btn soft" data-act="importPack">Importer methodo.json</button></div>
-    <div class="sec"><h3>Stockage</h3><p class="small" id="storage">Calcul…</p></div>
-    <div class="sec"><h3>Progression</h3><p class="small">Tes cartes sues, tes exercices et tes propres cartes sont gardés sur cet appareil.</p>
-      <div class="actions"><button class="btn soft" data-act="backup">Sauvegarder ma progression</button><button class="btn soft" data-act="restore">Restaurer</button></div></div>
-    <div class="sec"><h3>Criminologie</h3><a class="btn soft" href="https://lesotaries521-spec.github.io/flashcards/" target="_blank" rel="noopener">Ouvrir Flashly ↗</a></div>`;
+    <div class="sec"><h3>Contenu de Méthodologie</h3><p class="small" style="margin:0 0 10px">Les résumés et les cartes de Méthodologie ne sont pas publiés en ligne (le cours l’interdit). Importe le fichier <b>methodo.json</b> reçu dans Claude.</p><button class="btn soft" data-act="importPack">Importer methodo.json</button></div>
+    <div class="sec"><h3>Stockage</h3><p class="small" id="storage" style="margin:0">Calcul…</p></div>
+    <div class="sec"><h3>Progression</h3><p class="small" style="margin:0 0 10px">Tes cartes sues, tes exercices et tes propres cartes sont gardés sur cet appareil.</p>
+      <div class="acts"><button class="btn soft" data-act="backup">Sauvegarder ma progression</button><button class="btn line" data-act="restore">Restaurer</button></div></div>`;
 }
 async function fillStorage() {
-  try { const e = await navigator.storage?.estimate?.(); const per = await navigator.storage?.persisted?.(); const el = $('#storage'); if (el && e) el.textContent = `${HAVE.size} PDF · ${fmtSize(e.usage || 0)} utilisés${e.quota ? ` sur ${fmtSize(e.quota)} disponibles` : ''}${per ? ' · stockage protégé' : ''}.`; else if (el) el.textContent = `${HAVE.size} PDF enregistrés.`; } catch {}
+  try { const e = await navigator.storage?.estimate?.(), per = await navigator.storage?.persisted?.(), el = $('#storage'); if (!el) return;
+    el.textContent = e ? `${HAVE.size} PDF enregistrés, ${fmtSize(e.usage || 0)} utilisés${e.quota ? ` sur ${fmtSize(e.quota)} disponibles` : ''}${per ? ', stockage protégé' : ''}.` : `${HAVE.size} PDF enregistrés.`; } catch {}
 }
-
-/* ---------- lecteur PDF ---------- */
 let VIEW = null;
-function viewViewer(sid, name) {
-  const s = subjOf(sid);
-  return `<div class="viewer-bar"><a class="back" href="${esc(UI.lastHash)}" style="min-height:40px">${BACK}</a><span class="ttl">${esc(name.replace(/\.pdf$/i, ''))}</span>
-    <button class="btn sm soft" data-act="zoom" data-v="-1" aria-label="Dézoomer">−</button><button class="btn sm soft" data-act="zoom" data-v="1" aria-label="Zoomer">+</button><button class="btn sm soft" data-act="share" data-s="${esc(sid)}" data-n="${esc(name)}">Ouvrir</button></div>
-    <div id="pdfmsg" class="muted small">Ouverture du PDF…</div><div class="pdfwrap"><div id="pdf"></div></div>`;
+function viewViewer(s, name) {
+  topbar(UI.lastHash, 'Retour');
+  return `<div class="vbar"><span class="ttl">${esc(name.replace(/\.pdf$/i, ''))}</span>
+    <button class="btn sm soft" data-act="zoom" data-v="-1" aria-label="Dézoomer">−</button><button class="btn sm soft" data-act="zoom" data-v="1" aria-label="Zoomer">+</button><button class="btn sm soft" data-act="share" data-s="${esc(s.id)}" data-n="${esc(name)}">${I.ext}Ouvrir</button></div>
+    <p id="pdfmsg" class="muted small" style="margin:4px 0 10px">Ouverture du PDF…</p><div class="pdfwrap"><div id="pdf"></div></div>`;
 }
 function cleanupViewer() { if (!VIEW) return; VIEW.obs?.disconnect(); try { VIEW.doc?.destroy(); } catch {} VIEW = null; }
-async function openViewer(sid, name) {
+async function getPdfBlob(s, name) {
+  const f = findFile(s, name);
+  if (f?.url) { const r = await fetch(f.url); if (!r.ok) throw new Error('PDF introuvable'); return r.blob(); }
+  const rec = await DB.get(fkey(s.id, name)).catch(() => null);
+  return rec?.blob || null;
+}
+async function openViewer(s, name) {
   const token = {}; VIEW = { token, zoom: 1 };
   const msg = t => { const m = $('#pdfmsg'); if (m) m.innerHTML = t; };
-  const rec = await DB.get(fkey(sid, name)).catch(() => null);
+  let blob = null;
+  try { blob = await getPdfBlob(s, name); } catch { msg('Ce PDF n’a pas pu être chargé. Vérifie ta connexion et réessaie.'); return; }
   if (VIEW?.token !== token) return;
-  if (!rec) { msg(`Ce PDF n’est pas encore sur ce téléphone. <button class="btn sm hi" data-act="importOne" data-s="${esc(sid)}" data-n="${esc(name)}">Choisir le fichier</button>`); return; }
+  if (!blob) { msg(`Ce PDF n’est pas encore sur ce téléphone. <button class="btn sm hi" data-act="importOne" data-s="${esc(s.id)}" data-n="${esc(name)}">Choisir le fichier</button>`); return; }
   try {
     await loadScript('vendor/pdf.min.js');
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
-    const doc = await pdfjsLib.getDocument({ data: await rec.blob.arrayBuffer() }).promise;
+    const doc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
     if (VIEW?.token !== token) { doc.destroy(); return; }
     VIEW.doc = doc;
-    const p1 = await doc.getPage(1), v1 = p1.getViewport({ scale: 1 });
-    msg(`${doc.numPages} page${doc.numPages > 1 ? 's' : ''}`);
+    const v1 = (await doc.getPage(1)).getViewport({ scale: 1 });
+    msg(plural(doc.numPages, 'page', 'pages'));
     layoutPages(v1.width / v1.height);
   } catch (e) { console.error(e); msg('Impossible d’afficher ce PDF ici. Touche « Ouvrir » pour l’ouvrir avec une autre app.'); }
 }
@@ -439,9 +530,9 @@ function layoutPages(ratio) {
   const host = $('#pdf'); if (!host || !VIEW?.doc) return;
   VIEW.obs?.disconnect(); host.innerHTML = '';
   host.style.width = (VIEW.zoom * 100) + '%';
-  for (let n = 1; n <= VIEW.doc.numPages; n++) { const d = document.createElement('div'); d.className = 'pg'; d.dataset.n = n; d.style.aspectRatio = String(ratio); host.append(d); }
+  for (let n = 1; n <= VIEW.doc.numPages; n++) { const d = document.createElement('div'); d.className = 'pgv'; d.dataset.n = n; d.style.aspectRatio = String(ratio); host.append(d); }
   VIEW.obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? renderPage(e.target) : releasePage(e.target)), { rootMargin: '1200px 0px' });
-  host.querySelectorAll('.pg').forEach(d => VIEW.obs.observe(d));
+  host.querySelectorAll('.pgv').forEach(d => VIEW.obs.observe(d));
 }
 async function renderPage(d) {
   if (d.dataset.state || !VIEW?.doc) return;
@@ -459,13 +550,13 @@ async function renderPage(d) {
 }
 function releasePage(d) { const c = d.querySelector('canvas'); if (c) { c.width = c.height = 0; } d.replaceChildren(); delete d.dataset.state; }
 async function sharePdf(sid, name) {
-  const rec = await DB.get(fkey(sid, name)).catch(() => null); if (!rec) return;
-  const file = new File([rec.blob], rec.name || name, { type: 'application/pdf' });
+  const s = subjOf(sid); let blob;
+  try { blob = await getPdfBlob(s, name); } catch {}
+  if (!blob) return;
+  const file = new File([blob], name, { type: 'application/pdf' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: name }); } catch {} return; }
   const u = URL.createObjectURL(file), a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
-
-/* ---------- actions ---------- */
 function answer(v) {
   const d = UI.deck; if (!d || !d.flip) return;
   const id = d.ids[d.i], x = P.c[id] || { b: 0, d: 0, ok: 0, ko: 0 }, now = Date.now();
@@ -473,16 +564,17 @@ function answer(v) {
   else { x.b = 0; x.d = now; x.ko++; d.ko++; if (!d.ids.slice(d.i + 1).includes(id)) d.ids.push(id); }
   P.c[id] = x; save(); d.i++; d.flip = false; render();
 }
-function deckList(key) {
-  const [kind, sid, iid] = key.split(':'), s = subjOf(sid);
-  return kind === 'q' ? cardsOfSubject(s) : cardsOf(s, itemOf(s, iid));
+function deckList(key) { const [kind, sid, iid] = key.split(':'), s = subjOf(sid); return kind === 'q' ? cardsOfSubject(s) : cardsOf(s, itemOf(s, iid)); }
+function flip() {
+  const el = document.querySelector('.card3d'); if (!UI.deck || !el) return;
+  UI.deck.flip = !UI.deck.flip; el.classList.toggle('flip', UI.deck.flip);
+  const b = document.querySelector('.fcb'); if (b) b.style.visibility = UI.deck.flip ? 'visible' : 'hidden';
 }
-document.addEventListener('click', async ev => {
+document.addEventListener('click', ev => {
   const el = ev.target.closest('[data-act]'); if (!el) return;
-  const act = el.dataset.act;
-  switch (act) {
-    case 'study': startDeck(el.dataset.k, deckList(el.dataset.k), el.dataset.m); render(); scrollTo({ top: 0 }); break;
-    case 'flip': UI.deck.flip = !UI.deck.flip; render(); break;
+  switch (el.dataset.act) {
+    case 'study': startDeck(el.dataset.k, deckList(el.dataset.k), el.dataset.m); render(); document.querySelector('.panel')?.scrollIntoView({ block: 'start', behavior: 'smooth' }); break;
+    case 'flip': flip(); break;
     case 'ans': answer(+el.dataset.v); break;
     case 'deckEnd': UI.deck = null; render(); break;
     case 'deckAgain': { const k = UI.deck.key; startDeck(k, deckList(k), 'due'); if (!UI.deck.ids.length) startDeck(k, deckList(k), 'all'); render(); break; }
@@ -491,36 +583,34 @@ document.addEventListener('click', async ev => {
     case 'addCancel': UI.adding = false; render(); break;
     case 'addSave': { const q = $('#nq').value.trim(), a = $('#na').value.trim(); if (!q || !a) { toast('Écris la question et la réponse'); break; }
       const k = `${el.dataset.s}:${el.dataset.i}`; (P.own[k] = P.own[k] || []).push({ id: Date.now().toString(36), q, a }); save(); UI.adding = false; render(); toast('Carte ajoutée'); break; }
-    case 'delOwn': { const k = `${el.dataset.s}:${el.dataset.i}`; P.own[k] = (P.own[k] || []).filter(o => o.id !== el.dataset.id); delete P.c['own:' + el.dataset.id]; save(); render(); break; }
-    case 'exMark': P.x[el.dataset.x] = el.dataset.v; save(); render(); toast(el.dataset.v === 'ok' ? 'Bien joué !' : 'À refaire plus tard'); break;
+    case 'delOwn': { const k = `${el.dataset.s}:${el.dataset.i}`; P.own[k] = (P.own[k] || []).filter(o => o.id !== el.dataset.id); delete P.c['own:' + el.dataset.id]; save(); render(); toast('Carte supprimée'); break; }
+    case 'exMark': P.x[el.dataset.x] = el.dataset.v; save(); render(); toast(el.dataset.v === 'ok' ? 'Marqué comme réussi' : 'Marqué à refaire'); break;
     case 'importSubj': pick('.pdf,.zip,application/pdf,application/zip', true, fs => importFiles(fs, el.dataset.s)); break;
     case 'importOne': pick('.pdf,application/pdf', false, fs => importFiles(fs, el.dataset.s, fkey(el.dataset.s, el.dataset.n))); break;
     case 'importPack': pick('.json,application/json', false, fs => importFiles(fs)); break;
-    case 'zoom': if (VIEW?.doc) { VIEW.zoom = Math.max(1, Math.min(3, VIEW.zoom + (+el.dataset.v) * 0.5)); const first = $('#pdf .pg'); layoutPages(first ? first.clientWidth / first.clientHeight : 0.707); } break;
+    case 'zoom': if (VIEW?.doc) { VIEW.zoom = Math.max(1, Math.min(3, VIEW.zoom + (+el.dataset.v) * 0.5)); const f = $('#pdf .pgv'); layoutPages(f ? f.clientWidth / f.clientHeight : 0.707); } break;
     case 'share': sharePdf(el.dataset.s, el.dataset.n); break;
-    case 'backup': { const b = new Blob([JSON.stringify({ app: 'revisions-cours', version: 1, P })], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `revisions-progression-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('Sauvegarde téléchargée'); break; }
-    case 'restore': pick('.json,application/json', false, async ([f]) => { try { const j = JSON.parse(await f.text()); if (j.app !== 'revisions-cours') throw 0; Object.assign(P, { c: {}, x: {}, own: {} }, j.P); save(); render(); toast('Progression restaurée'); } catch { toast('Fichier non reconnu'); } }); break;
+    case 'backup': { const b = new Blob([JSON.stringify({ app: 'revisions-cours', version: 1, P })], { type: 'application/json' }), u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = `revisions-progression-${new Date().toISOString().slice(0, 10)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('Progression sauvegardée'); break; }
+    case 'restore': pick('.json,application/json', false, async ([f]) => { try { const j = JSON.parse(await f.text()); if (j.app !== 'revisions-cours') throw 0; Object.assign(P, { c: {}, x: {}, own: {} }, j.P); save(); render(); toast('Progression restaurée'); } catch { toast('Ce fichier n’est pas une sauvegarde de Révisions'); } }); break;
   }
 });
 document.addEventListener('keydown', ev => {
   if (!UI.deck || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
-  if (ev.key === ' ') { ev.preventDefault(); UI.deck.flip = !UI.deck.flip; render(); }
-  else if (ev.key === '1') answer(0); else if (ev.key === '2') answer(1);
+  if (ev.key === ' ') { ev.preventDefault(); flip(); } else if (ev.key === '1') answer(0); else if (ev.key === '2') answer(1);
 });
 window.addEventListener('hashchange', () => { UI.deck = null; UI.adding = false; UI.showAll = false; render(); scrollTo({ top: 0 }); });
-
-/* ---------- démarrage ---------- */
+window.addEventListener('scroll', () => $('#top').classList.toggle('scrolled', scrollY > 4), { passive: true });
 (async () => {
   render();
   try { (await DB.keys()).forEach(k => HAVE.add(k)); } catch {}
   try { STRUCT = await (await fetch('content/structure.json', { cache: 'no-cache' })).json(); localStorage.setItem('revisions-structure', JSON.stringify(STRUCT)); }
   catch { try { STRUCT = JSON.parse(localStorage.getItem('revisions-structure') || 'null'); } catch {} }
-  if (!STRUCT) { $('#view').innerHTML = '<p class="sub">Connexion nécessaire pour la première ouverture.</p>'; return; }
+  if (!STRUCT) { $('#view').innerHTML = '<p class="muted" style="margin-top:20px">Connexion nécessaire pour la première ouverture.</p>'; return; }
   await Promise.all(subjects().filter(s => s.pack).map(s => loadPack(s.pack, s.private)));
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
-window.__app = { P, PACKS, HAVE, UI, DB, render, get STRUCT() { return STRUCT; } }; // pour les tests
+window.__app = { P, PACKS, HAVE, UI, DB, render, get STRUCT() { return STRUCT; } };
 }
 </script>
 </body>
