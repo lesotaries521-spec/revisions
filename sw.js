@@ -1,6 +1,6 @@
-// Plan de révisions hors ligne : « réseau d'abord », copie locale si pas de connexion.
-const CACHE = 'revisions-v3';
-const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-512.png'];
+// Révisions hors ligne : « réseau d'abord », copie locale si pas de connexion. Les PDF sont dans IndexedDB, pas ici.
+const CACHE = 'revisions-v4';
+const FILES = ['./', './index.html', './manifest.json', './icon.svg', './icon-512.png', './content/structure.json', './content/algo.json', './content/physique.json', './vendor/pdf.min.js', './vendor/pdf.worker.min.js', './vendor/jszip.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('revisions-') && k !== CACHE).map(k => caches.delete(k)))));
@@ -11,5 +11,5 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(e.request).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match(e.request).then(r => r || caches.match('./index.html'))));
+  }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || (e.request.mode === 'navigate' ? caches.match('./index.html') : Response.error()))));
 });

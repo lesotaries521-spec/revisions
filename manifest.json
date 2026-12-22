@@ -1,7 +1,7 @@
 {
-  "name": "Plan de révisions",
+  "name": "Révisions",
   "short_name": "Révisions",
-  "description": "Planning de révisions automatique jusqu'à tes examens.",
+  "description": "Mes cours par matière : résumés, cartes, exercices, séries et PDF.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
@@ -9,7 +9,16 @@
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
   "icons": [
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
   ]
 }

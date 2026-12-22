@@ -1,12 +1,11 @@
-# Plan de révisions
+# Révisions
 
-Appli de planning de révisions : tu entres tes examens (date, chapitres, difficulté) et tes heures libres, elle répartit automatiquement les séances jusqu'à chaque examen (apprentissage étalé, rappels espacés, révision générale la veille).
+Classeur de cours par matière (Algorithmes, Méthodologie, Physique) ; la criminologie reste dans Flashly.
 
-- Vues : Aujourd'hui, Semaine, Examens, Réglages.
-- Données enregistrées sur l'appareil (sauvegarde / restauration en .json dans Réglages).
-- Export du planning vers le calendrier du téléphone (.ics).
+- Chaque matière a ses dossiers : **Cours** (ou Thèmes), **Séries**, **Mes résumés**.
+- Chaque cours : **résumé**, **cartes** à réviser comme dans Flashly (Je savais / À revoir, répétition espacée, ajout de ses propres cartes), **exercices** avec indice et correction, et ses **PDF** (cours, séries liées, résumé perso).
+- Les PDF sont importés depuis le téléphone et lus dans l'app : ils restent sur l'appareil (IndexedDB), ils ne sont jamais mis en ligne.
+- Le contenu de Méthodologie n'est pas publié ici : il s'importe sur l'appareil (fichier methodo.json).
 - Fonctionne hors ligne et s'installe sur l'écran d'accueil.
-- Chaque séance s'ouvre sur son contenu d'étude : étapes, résumé, cartes mémoire (Je savais / À revoir) et exercices avec indice et correction.
-- Objectif de note par examen, avec la note à viser à l'examen final selon la note du midterm.
 
-Fichiers : `index.html` (l'appli) et `content/*.json` (contenus d'étude rédigés pour la révision). Un contenu de cours confidentiel n'est pas publié ici : il s'importe sur l'appareil (Réglages → Importer un contenu de cours) et y reste.
+Fichiers : `index.html` (l'app), `content/` (structure des dossiers, résumés et cartes d'Algorithmes et de Physique), `vendor/` (PDF.js et JSZip, licences incluses).
